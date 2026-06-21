@@ -62,7 +62,7 @@ export const DEFAULTS = {
     ctaSecondary: 'Commission Bespoke',
   },
   contact: {
-    phone: '0245 779 175',
+    phone: '+233 24 577 9175',
     whatsapp: 'https://wa.me/233245779175',
     email: 'hello@dentaahs.com',
     address: 'Accra-Ofankor Barrier',
