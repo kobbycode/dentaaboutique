@@ -117,16 +117,20 @@ export default function AdminProductsPage() {
       setLoading(true);
       setLoadError(null);
       try {
+        console.log('[AdminProducts] Starting loadData...');
         const db = getFirebaseDb();
+        console.log('[AdminProducts] Got db instance');
         const [cmsSnap, overrideSnap] = await Promise.all([
           getDocs(collection(db, 'cms_products')),
           getDocs(collection(db, 'product_overrides')),
         ]);
+        console.log('[AdminProducts] Got snapshots, cms:', cmsSnap.size, 'overrides:', overrideSnap.size);
         const cmsItems = cmsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         const overrideMap = {};
         overrideSnap.docs.forEach(d => { overrideMap[d.id] = d.data(); });
 
         if (cmsItems.length === 0 && Object.keys(overrideMap).length === 0) {
+          console.log('[AdminProducts] No data, seeding...');
           for (const product of hardcodedProducts) {
             const id = String(product.id);
             const payload = productToOverridePayload(product);
@@ -137,8 +141,9 @@ export default function AdminProductsPage() {
 
         setCmsProducts(cmsItems.filter(p => !p._deleted));
         setOverrides(overrideMap);
+        console.log('[AdminProducts] State updated, loading false');
       } catch (e) {
-        console.error('Error loading products data:', e);
+        console.error('[AdminProducts] Error loading products data:', e);
         setLoadError(e.message || 'Failed to load products');
       } finally {
         setLoading(false);

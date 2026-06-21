@@ -38,11 +38,20 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
     let unsubscribe = () => {};
+    let hydratedTimeout = null;
 
     async function init() {
       try {
         const auth = getFirebaseAuth();
         setAuthError('');
+
+        // Fallback: force hydrated after 10s if auth listener never fires
+        hydratedTimeout = setTimeout(() => {
+          if (!cancelled) {
+            console.warn('[AuthProvider] Auth listener timeout - forcing hydrated');
+            setHydrated(true);
+          }
+        }, 10000);
 
         unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
           if (cancelled) return;
@@ -66,10 +75,12 @@ export function AuthProvider({ children }) {
             console.error('Error fetching user doc:', e);
             setUser({ uid: fbUser.uid, email: fbUser.email, name: fbUser.displayName, role: 'customer' });
           } finally {
+            if (hydratedTimeout) clearTimeout(hydratedTimeout);
             setHydrated(true);
           }
         });
       } catch (e) {
+        console.error('[AuthProvider] Init error:', e);
         setAuthError(e?.message || 'Auth unavailable');
         setUser(null);
         setOrders([]);
@@ -82,6 +93,7 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true;
       unsubscribe();
+      if (hydratedTimeout) clearTimeout(hydratedTimeout);
     };
   }, []);
 
