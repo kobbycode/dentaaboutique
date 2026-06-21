@@ -304,8 +304,9 @@ export default function AdminProductsPage() {
         : [];
 
       const toNum = (val) => {
+        if (val == null || val === '') return null;
         const n = Number(val);
-        return isNaN(n) || val === '' ? null : n;
+        return isNaN(n) ? null : n;
       };
 
       await setDoc(ref, {
@@ -370,8 +371,9 @@ export default function AdminProductsPage() {
         : [];
 
       const toNum = (val) => {
+        if (val == null || val === '') return null;
         const n = Number(val);
-        return isNaN(n) || val === '' ? null : n;
+        return isNaN(n) ? null : n;
       };
 
       const updatedFields = {
