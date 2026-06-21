@@ -400,12 +400,18 @@ export default function AdminProductsPage() {
         const id = String(editingProduct.id).replace('cms_', '');
         const ref = doc(db, 'cms_products', id);
         await setDoc(ref, updatedFields, { merge: true });
-        setCmsProducts(prev => prev.map(p => p.id === id ? { ...p, ...updatedFields } : p));
+        // Reload CMS products from Firestore to ensure consistency
+        const cmsSnap = await getDocs(collection(db, 'cms_products'));
+        setCmsProducts(cmsSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => !p._deleted));
       } else {
         const id = String(editingProduct.id);
         const ref = doc(db, 'product_overrides', id);
         await setDoc(ref, updatedFields, { merge: true });
-        setOverrides(prev => ({ ...prev, [id]: { ...(prev[id] || {}), ...updatedFields } }));
+        // Reload overrides from Firestore to ensure consistency
+        const overrideSnap = await getDocs(collection(db, 'product_overrides'));
+        const overrideMap = {};
+        overrideSnap.docs.forEach(d => { overrideMap[d.id] = d.data(); });
+        setOverrides(overrideMap);
       }
       setShowEditForm(false);
       setEditingProduct(null);
