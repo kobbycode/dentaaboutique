@@ -5,7 +5,10 @@ export function productToOverridePayload(product) {
   return {
     name: product.name,
     slug: product.slug,
+    priceType: product.priceType || 'fixed',
     price: product.price,
+    priceMin: product.priceMin ?? null,
+    priceMax: product.priceMax ?? null,
     compareAt: product.compareAt || null,
     category: product.category,
     image: product.image,

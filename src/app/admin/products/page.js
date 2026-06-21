@@ -83,15 +83,16 @@ export default function AdminProductsPage() {
 
   const openEditModal = (product) => {
     setEditingProduct(product);
+    const isRange = (product.priceType || 'fixed') === 'range';
     setEditForm({
       name: product.name || '',
       slug: product.slug || '',
-      price: product.price || '',
+      price: product.price ?? '',
       priceType: product.priceType || 'fixed',
-      priceMin: product.priceMin || '',
-      priceMax: product.priceMax || '',
-      compareAt: product.compareAt || '',
-      discountPercent: product.discountPercent || '',
+      priceMin: product.priceMin ?? '',
+      priceMax: product.priceMax ?? '',
+      compareAt: isRange ? '' : (product.compareAt ?? ''),
+      discountPercent: isRange ? '' : (product.discountPercent ?? ''),
       category: product.category || 'bonwire-kente',
       weavePattern: product.weavePattern || '',
       origin: product.origin || '',
@@ -308,8 +309,8 @@ export default function AdminProductsPage() {
         price: form.priceType === 'range' ? Number(form.priceMin) : Number(form.price),
         priceMin: form.priceType === 'range' ? Number(form.priceMin) : null,
         priceMax: form.priceType === 'range' ? Number(form.priceMax) : null,
-        compareAt: form.compareAt ? Number(form.compareAt) : null,
-        discountPercent: form.discountPercent ? Number(form.discountPercent) : 0,
+        compareAt: form.priceType === 'range' ? null : (form.compareAt ? Number(form.compareAt) : null),
+        discountPercent: form.priceType === 'range' ? 0 : (form.discountPercent ? Number(form.discountPercent) : 0),
         category: form.category,
         weavePattern: form.weavePattern || null,
         origin: form.origin || null,
@@ -369,8 +370,8 @@ export default function AdminProductsPage() {
         price: editForm.priceType === 'range' ? Number(editForm.priceMin) : Number(editForm.price),
         priceMin: editForm.priceType === 'range' ? Number(editForm.priceMin) : null,
         priceMax: editForm.priceType === 'range' ? Number(editForm.priceMax) : null,
-        compareAt: editForm.compareAt ? Number(editForm.compareAt) : null,
-        discountPercent: editForm.discountPercent ? Number(editForm.discountPercent) : 0,
+        compareAt: editForm.priceType === 'range' ? null : (editForm.compareAt ? Number(editForm.compareAt) : null),
+        discountPercent: editForm.priceType === 'range' ? 0 : (editForm.discountPercent ? Number(editForm.discountPercent) : 0),
         category: editForm.category,
         weavePattern: editForm.weavePattern || null,
         origin: editForm.origin || null,
@@ -560,7 +561,7 @@ export default function AdminProductsPage() {
                     <p className="text-[8px] sm:text-[9px] text-white/30 font-medium tracking-wider uppercase truncate">{product.category?.replace(/-/g, ' ')}</p>
                     <div className="flex items-center justify-between">
                       <p className="font-serif text-xs sm:text-sm font-bold text-gold-metallic">
-                        {product.priceType === 'range' && product.priceMin && product.priceMax
+                        {product.priceType === 'range' && product.priceMin != null && product.priceMax != null
                           ? `${formatCurrency(product.priceMin)} – ${formatCurrency(product.priceMax)}`
                           : formatCurrency(product.price)}
                       </p>
@@ -630,7 +631,7 @@ export default function AdminProductsPage() {
                         }`}>
                         Fixed Price
                       </button>
-                      <button type="button" onClick={() => setForm(f => ({ ...f, priceType: 'range', price: '' }))}
+                      <button type="button" onClick={() => setForm(f => ({ ...f, priceType: 'range', price: '', compareAt: '', discountPercent: '' }))}
                         className={`flex-1 py-2 rounded-lg text-[10px] font-medium tracking-wider uppercase transition-all ${
                           form.priceType === 'range'
                             ? 'bg-gold/10 text-gold border border-gold/20'
@@ -695,30 +696,32 @@ export default function AdminProductsPage() {
                       </div>
                     )}
 
-                    {/* Discount Percent */}
-                    <div>
-                      <label className="text-[10px] tracking-[0.2em] uppercase text-white/40 block mb-1.5">
-                        Discount %{' '}
-                        <span className="normal-case text-white/20">(0 = no discount)</span>
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          min="0"
-                          max="99"
-                          value={form.discountPercent}
-                          onChange={e => setForm(f => ({ ...f, discountPercent: e.target.value }))}
-                          className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
-                          placeholder="e.g. 15"
-                        />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 text-sm">%</span>
+                    {/* Discount Percent — only for fixed pricing */}
+                    {form.priceType === 'fixed' && (
+                      <div>
+                        <label className="text-[10px] tracking-[0.2em] uppercase text-white/40 block mb-1.5">
+                          Discount %{' '}
+                          <span className="normal-case text-white/20">(0 = no discount)</span>
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            min="0"
+                            max="99"
+                            value={form.discountPercent}
+                            onChange={e => setForm(f => ({ ...f, discountPercent: e.target.value }))}
+                            className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
+                            placeholder="e.g. 15"
+                          />
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 text-sm">%</span>
+                        </div>
+                        {form.discountPercent > 0 && form.price && (
+                          <p className="text-[10px] text-gold/70 mt-1">
+                            Sale price: GHS {Math.round(Number(form.price) * (1 - Number(form.discountPercent) / 100)).toLocaleString()}
+                          </p>
+                        )}
                       </div>
-                      {form.priceType === 'fixed' && form.discountPercent > 0 && form.price && (
-                        <p className="text-[10px] text-gold/70 mt-1">
-                          Sale price: GHS {Math.round(Number(form.price) * (1 - Number(form.discountPercent) / 100)).toLocaleString()}
-                        </p>
-                      )}
-                    </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
@@ -1027,7 +1030,7 @@ export default function AdminProductsPage() {
                         }`}>
                         Fixed Price
                       </button>
-                      <button type="button" onClick={() => setEditForm(f => ({ ...f, priceType: 'range', price: '' }))}
+                      <button type="button" onClick={() => setEditForm(f => ({ ...f, priceType: 'range', price: '', compareAt: '', discountPercent: '' }))}
                         className={`flex-1 py-2 rounded-lg text-[10px] font-medium tracking-wider uppercase transition-all ${
                           editForm.priceType === 'range'
                             ? 'bg-gold/10 text-gold border border-gold/20'
@@ -1091,30 +1094,32 @@ export default function AdminProductsPage() {
                       </div>
                     )}
 
-                    {/* Discount Percent */}
-                    <div>
-                      <label className="text-[10px] tracking-[0.2em] uppercase text-white/40 block mb-1.5">
-                        Discount %{' '}
-                        <span className="normal-case text-white/20">(0 = no discount)</span>
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          min="0"
-                          max="99"
-                          value={editForm.discountPercent}
-                          onChange={e => setEditForm(f => ({ ...f, discountPercent: e.target.value }))}
-                          className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
-                          placeholder="e.g. 15"
-                        />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 text-sm">%</span>
+                    {/* Discount Percent — only for fixed pricing */}
+                    {editForm.priceType === 'fixed' && (
+                      <div>
+                        <label className="text-[10px] tracking-[0.2em] uppercase text-white/40 block mb-1.5">
+                          Discount %{' '}
+                          <span className="normal-case text-white/20">(0 = no discount)</span>
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            min="0"
+                            max="99"
+                            value={editForm.discountPercent}
+                            onChange={e => setEditForm(f => ({ ...f, discountPercent: e.target.value }))}
+                            className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
+                            placeholder="e.g. 15"
+                          />
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 text-sm">%</span>
+                        </div>
+                        {editForm.discountPercent > 0 && editForm.price && (
+                          <p className="text-[10px] text-gold/70 mt-1">
+                            Sale price: GHS {Math.round(Number(editForm.price) * (1 - Number(editForm.discountPercent) / 100)).toLocaleString()}
+                          </p>
+                        )}
                       </div>
-                      {editForm.priceType === 'fixed' && editForm.discountPercent > 0 && editForm.price && (
-                        <p className="text-[10px] text-gold/70 mt-1">
-                          Sale price: GHS {Math.round(Number(editForm.price) * (1 - Number(editForm.discountPercent) / 100)).toLocaleString()}
-                        </p>
-                      )}
-                    </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
