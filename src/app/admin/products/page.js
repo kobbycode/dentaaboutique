@@ -87,12 +87,12 @@ export default function AdminProductsPage() {
     setEditForm({
       name: product.name || '',
       slug: product.slug || '',
-      price: product.price ?? '',
+      price: product.price != null ? String(product.price) : '',
       priceType: product.priceType || 'fixed',
-      priceMin: product.priceMin ?? '',
-      priceMax: product.priceMax ?? '',
-      compareAt: isRange ? '' : (product.compareAt ?? ''),
-      discountPercent: isRange ? '' : (product.discountPercent ?? ''),
+      priceMin: product.priceMin != null ? String(product.priceMin) : '',
+      priceMax: product.priceMax != null ? String(product.priceMax) : '',
+      compareAt: isRange ? '' : (product.compareAt != null ? String(product.compareAt) : ''),
+      discountPercent: isRange ? '' : (product.discountPercent != null ? String(product.discountPercent) : ''),
       category: product.category || 'bonwire-kente',
       weavePattern: product.weavePattern || '',
       origin: product.origin || '',
@@ -100,7 +100,7 @@ export default function AdminProductsPage() {
       description: product.description || '',
       inStock: product.inStock ?? true,
       featured: product.featured ?? false,
-      quantity: product.quantity ?? '',
+      quantity: product.quantity != null ? String(product.quantity) : '',
       image: product.image || '',
       images: product.images || (product.image ? [product.image] : []),
       details: product.details ? product.details.join('\n') : '',
@@ -649,6 +649,7 @@ export default function AdminProductsPage() {
                             type="number"
                             required
                             min="0"
+                            step="any"
                             value={form.price}
                             onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -660,6 +661,7 @@ export default function AdminProductsPage() {
                           <input
                             type="number"
                             min="0"
+                            step="any"
                             value={form.compareAt}
                             onChange={e => setForm(f => ({ ...f, compareAt: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -675,6 +677,7 @@ export default function AdminProductsPage() {
                             type="number"
                             required
                             min="0"
+                            step="any"
                             value={form.priceMin}
                             onChange={e => setForm(f => ({ ...f, priceMin: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -687,6 +690,7 @@ export default function AdminProductsPage() {
                             type="number"
                             required
                             min="0"
+                            step="any"
                             value={form.priceMax}
                             onChange={e => setForm(f => ({ ...f, priceMax: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -708,6 +712,7 @@ export default function AdminProductsPage() {
                             type="number"
                             min="0"
                             max="99"
+                            step="any"
                             value={form.discountPercent}
                             onChange={e => setForm(f => ({ ...f, discountPercent: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -914,6 +919,7 @@ export default function AdminProductsPage() {
                         <input
                           type="number"
                           min="0"
+                          step="any"
                           value={form.quantity}
                           onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}
                           className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -1048,6 +1054,7 @@ export default function AdminProductsPage() {
                             type="number"
                             required
                             min="0"
+                            step="any"
                             value={editForm.price}
                             onChange={e => setEditForm(f => ({ ...f, price: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -1058,6 +1065,7 @@ export default function AdminProductsPage() {
                           <input
                             type="number"
                             min="0"
+                            step="any"
                             value={editForm.compareAt}
                             onChange={e => setEditForm(f => ({ ...f, compareAt: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -1073,6 +1081,7 @@ export default function AdminProductsPage() {
                             type="number"
                             required
                             min="0"
+                            step="any"
                             value={editForm.priceMin}
                             onChange={e => setEditForm(f => ({ ...f, priceMin: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -1085,6 +1094,7 @@ export default function AdminProductsPage() {
                             type="number"
                             required
                             min="0"
+                            step="any"
                             value={editForm.priceMax}
                             onChange={e => setEditForm(f => ({ ...f, priceMax: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -1106,6 +1116,7 @@ export default function AdminProductsPage() {
                             type="number"
                             min="0"
                             max="99"
+                            step="any"
                             value={editForm.discountPercent}
                             onChange={e => setEditForm(f => ({ ...f, discountPercent: e.target.value }))}
                             className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
@@ -1313,6 +1324,7 @@ export default function AdminProductsPage() {
                         <input
                           type="number"
                           min="0"
+                          step="any"
                           value={editForm.quantity}
                           onChange={e => setEditForm(f => ({ ...f, quantity: e.target.value }))}
                           className="w-full bg-white/[0.04] border border-white/[0.08] text-white/80 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-gold/40 placeholder:text-white/20"
