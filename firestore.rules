@@ -1,0 +1,124 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin'
+        );
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin';
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (
+        request.auth.uid == userId
+        || isSuperAdmin()
+        || (isAdmin() && request.resource.data.role == resource.data.role)
+      );
+      allow delete: if false;
+    }
+
+    match /site_content/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /site_config/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isAdmin();
+    }
+
+    match /cms_products/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isAdmin();
+    }
+
+    match /product_overrides/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isAdmin();
+    }
+
+    match /bespoke/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /contact/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /reviews/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    match /journal_posts/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /coupons/{couponId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /newsletter/{docId} {
+      allow create: if true;
+      allow read: if isAdmin();
+    }
+
+    match /notifications/{docId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update: if isAdmin();
+    }
+
+    match /carts/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /wishlists/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /orders/{orderId} {
+      // Allow reading an order if: signed-in owner, admin, OR the document
+      // has no userId field (guest checkout) — needed for the success page to
+      // show the confirmation immediately after creation before a user logs in.
+      allow read: if (isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin()))
+        || resource.data.userId == null
+        || !('userId' in resource.data);
+
+      allow create: if request.resource.data.status == 'processing'
+        && request.resource.data.createdAt is string
+        && request.resource.data.total is number
+        && request.resource.data.items is list;
+
+      allow update: if isAdmin();
+
+      allow delete: if false;
+    }
+  }
+}
+
