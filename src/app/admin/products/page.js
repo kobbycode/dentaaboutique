@@ -84,15 +84,16 @@ export default function AdminProductsPage() {
   const openEditModal = (product) => {
     setEditingProduct(product);
     const isRange = (product.priceType || 'fixed') === 'range';
+    const toStr = (val) => val != null && val !== 0 ? String(val) : '';
     setEditForm({
       name: product.name || '',
       slug: product.slug || '',
-      price: product.price != null ? String(product.price) : '',
+      price: toStr(product.price),
       priceType: product.priceType || 'fixed',
-      priceMin: product.priceMin != null ? String(product.priceMin) : '',
-      priceMax: product.priceMax != null ? String(product.priceMax) : '',
-      compareAt: isRange ? '' : (product.compareAt != null ? String(product.compareAt) : ''),
-      discountPercent: isRange ? '' : (product.discountPercent != null ? String(product.discountPercent) : ''),
+      priceMin: isRange ? toStr(product.priceMin) : '',
+      priceMax: isRange ? toStr(product.priceMax) : '',
+      compareAt: isRange ? '' : toStr(product.compareAt),
+      discountPercent: isRange ? '' : toStr(product.discountPercent),
       category: product.category || 'bonwire-kente',
       weavePattern: product.weavePattern || '',
       origin: product.origin || '',
@@ -100,7 +101,7 @@ export default function AdminProductsPage() {
       description: product.description || '',
       inStock: product.inStock ?? true,
       featured: product.featured ?? false,
-      quantity: product.quantity != null ? String(product.quantity) : '',
+      quantity: toStr(product.quantity),
       image: product.image || '',
       images: product.images || (product.image ? [product.image] : []),
       details: product.details ? product.details.join('\n') : '',
@@ -302,15 +303,20 @@ export default function AdminProductsPage() {
         ? form.details.split('\n').map(d => d.trim()).filter(Boolean)
         : [];
 
+      const toNum = (val) => {
+        const n = Number(val);
+        return isNaN(n) || val === '' ? null : n;
+      };
+
       await setDoc(ref, {
         name: form.name,
         slug: (form.slug || form.name.toLowerCase().replace(/\s+/g, '-')).replace(/'/g, ''),
         priceType: form.priceType || 'fixed',
-        price: form.priceType === 'range' ? Number(form.priceMin) : Number(form.price),
-        priceMin: form.priceType === 'range' ? Number(form.priceMin) : null,
-        priceMax: form.priceType === 'range' ? Number(form.priceMax) : null,
-        compareAt: form.priceType === 'range' ? null : (form.compareAt ? Number(form.compareAt) : null),
-        discountPercent: form.priceType === 'range' ? 0 : (form.discountPercent ? Number(form.discountPercent) : 0),
+        price: form.priceType === 'range' ? toNum(form.priceMin) : toNum(form.price),
+        priceMin: form.priceType === 'range' ? toNum(form.priceMin) : null,
+        priceMax: form.priceType === 'range' ? toNum(form.priceMax) : null,
+        compareAt: form.priceType === 'range' ? null : toNum(form.compareAt),
+        discountPercent: form.priceType === 'range' ? 0 : toNum(form.discountPercent),
         category: form.category,
         weavePattern: form.weavePattern || null,
         origin: form.origin || null,
@@ -318,7 +324,7 @@ export default function AdminProductsPage() {
         description: form.description,
         inStock: form.inStock,
         featured: form.featured,
-        quantity: form.quantity ? Number(form.quantity) : null,
+        quantity: toNum(form.quantity),
         image: form.image || null,
         images: form.images || [],
         details: detailsArray,
@@ -363,15 +369,20 @@ export default function AdminProductsPage() {
         ? editForm.details.split('\n').map(d => d.trim()).filter(Boolean)
         : [];
 
+      const toNum = (val) => {
+        const n = Number(val);
+        return isNaN(n) || val === '' ? null : n;
+      };
+
       const updatedFields = {
         name: editForm.name,
         slug: (editForm.slug || editForm.name.toLowerCase().replace(/\s+/g, '-')).replace(/'/g, ''),
         priceType: editForm.priceType || 'fixed',
-        price: editForm.priceType === 'range' ? Number(editForm.priceMin) : Number(editForm.price),
-        priceMin: editForm.priceType === 'range' ? Number(editForm.priceMin) : null,
-        priceMax: editForm.priceType === 'range' ? Number(editForm.priceMax) : null,
-        compareAt: editForm.priceType === 'range' ? null : (editForm.compareAt ? Number(editForm.compareAt) : null),
-        discountPercent: editForm.priceType === 'range' ? 0 : (editForm.discountPercent ? Number(editForm.discountPercent) : 0),
+        price: editForm.priceType === 'range' ? toNum(editForm.priceMin) : toNum(editForm.price),
+        priceMin: editForm.priceType === 'range' ? toNum(editForm.priceMin) : null,
+        priceMax: editForm.priceType === 'range' ? toNum(editForm.priceMax) : null,
+        compareAt: editForm.priceType === 'range' ? null : toNum(editForm.compareAt),
+        discountPercent: editForm.priceType === 'range' ? 0 : toNum(editForm.discountPercent),
         category: editForm.category,
         weavePattern: editForm.weavePattern || null,
         origin: editForm.origin || null,
@@ -379,7 +390,7 @@ export default function AdminProductsPage() {
         description: editForm.description,
         inStock: editForm.inStock,
         featured: editForm.featured,
-        quantity: editForm.quantity ? Number(editForm.quantity) : null,
+        quantity: toNum(editForm.quantity),
         image: editForm.image || null,
         images: editForm.images || [],
         details: detailsArray,
