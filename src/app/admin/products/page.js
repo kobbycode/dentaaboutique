@@ -37,6 +37,8 @@ export default function AdminProductsPage() {
   const [saving, setSaving] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -112,6 +114,8 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     async function loadData() {
+      setLoading(true);
+      setLoadError(null);
       try {
         const db = getFirebaseDb();
         const [cmsSnap, overrideSnap] = await Promise.all([
@@ -135,6 +139,9 @@ export default function AdminProductsPage() {
         setOverrides(overrideMap);
       } catch (e) {
         console.error('Error loading products data:', e);
+        setLoadError(e.message || 'Failed to load products');
+      } finally {
+        setLoading(false);
       }
     }
     loadData();
@@ -508,7 +515,21 @@ export default function AdminProductsPage() {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="glass rounded-2xl p-6 sm:p-10 text-center border border-white/[0.06] w-full">
+            <div className="flex items-center justify-center gap-3">
+              <div className="w-6 h-6 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+              <span className="text-white/60 text-sm">Loading products...</span>
+            </div>
+          </div>
+        ) : loadError ? (
+          <div className="glass rounded-2xl p-6 sm:p-10 text-center border border-red-500/20 w-full">
+            <p className="text-red-400 text-sm font-medium">Error loading products: {loadError}</p>
+            <button onClick={() => window.location.reload()} className="mt-3 btn-gold px-4 py-2 rounded-xl text-xs tracking-widest uppercase">
+              Retry
+            </button>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="glass rounded-2xl p-6 sm:p-10 text-center border border-white/[0.06] w-full">
             <p className="text-white/30 text-sm font-light">No products found.</p>
           </div>
