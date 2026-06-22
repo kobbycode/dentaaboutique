@@ -20,10 +20,11 @@ function mapFields(fields) {
 async function getCmsProducts() {
   try {
     const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'dentaahs-heritage';
+    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'boutique-f2fcb';
     if (!apiKey) return [];
 
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/cms_products?key=${apiKey}`;
+    const dbId = process.env.NEXT_PUBLIC_FIREBASE_DATABASE_ID || '(default)';
+    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents/cms_products?key=${apiKey}`;
     const res = await fetch(url);
     if (!res.ok) { console.error('CMS fetch failed:', res.status); return []; }
 

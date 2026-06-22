@@ -55,7 +55,7 @@ const accessToken = tokenData.access_token;
 console.log('Got access token! Querying Firestore...');
 
 const firestoreResp = await fetch(
-  'https://firestore.googleapis.com/v1/projects/dentaahs-heritage/databases/(default)/documents/users?pageSize=1000',
+  'https://firestore.googleapis.com/v1/projects/boutique-f2fcb/databases/(default)/documents/users?pageSize=1000',
   { headers: { Authorization: `Bearer ${accessToken}` } }
 );
 

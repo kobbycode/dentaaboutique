@@ -88,7 +88,7 @@ def load_indexes_from_file(filepath: str) -> Optional[Dict]:
 
 def main():
     # Configuration
-    project_id = "dentaa-s-heritage-boutique"
+    project_id = "boutique-f2fcb"
     access_token = os.getenv('FIREBASE_ACCESS_TOKEN')
     
     if not access_token:

@@ -9,7 +9,7 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'firebasestorage.googleapis.com',
-        pathname: '/v0/b/dentaahs-heritage.firebasestorage.app/**',
+        pathname: '/v0/b/boutique-f2fcb.firebasestorage.app/**',
       },
       {
         protocol: 'https',

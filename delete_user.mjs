@@ -11,8 +11,8 @@ privateKey = privateKey.replace(/\\n/g, '\n');
 if (!getApps().length) {
   initializeApp({
     credential: cert({
-      projectId: 'dentaahs-heritage',
-      clientEmail: 'firebase-adminsdk-fbsvc@dentaahs-heritage.iam.gserviceaccount.com',
+      projectId: 'boutique-f2fcb',
+      clientEmail: 'firebase-adminsdk-fbsvc@boutique-f2fcb.iam.gserviceaccount.com',
       privateKey,
     }),
   });

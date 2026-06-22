@@ -11,6 +11,6 @@ console.log('Has actual newline now:', pk ? pk.includes('\n') : 'n/a');
 const { cert, getApps, initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 if (!getApps().length) {
-  initializeApp({ credential: cert({ projectId: 'dentaahs-heritage', clientEmail: 'firebase-adminsdk-fbsvc@dentaahs-heritage.iam.gserviceaccount.com', privateKey: pk }) });
+  initializeApp({ credential: cert({ projectId: 'boutique-f2fcb', clientEmail: 'firebase-adminsdk-fbsvc@boutique-f2fcb.iam.gserviceaccount.com', privateKey: pk }) });
 }
 getAuth().getUserByEmail('info@dentaahheritageboutique.com').then(u => { console.log('Found:', u.uid); return getAuth().deleteUser(u.uid); }).then(() => console.log('Deleted')).catch(e => console.error(e.message));

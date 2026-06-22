@@ -110,7 +110,7 @@ class FirebaseIndexDeployer {
 
 // Main function
 async function main() {
-    const projectId = 'dentaa-s-heritage-boutique';
+    const projectId = 'boutique-f2fcb';
     const accessToken = process.env.FIREBASE_ACCESS_TOKEN;
     
     if (!accessToken) {

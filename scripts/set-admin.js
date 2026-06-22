@@ -72,7 +72,7 @@ async function run() {
   // Method 2: Firebase Auth REST API to sign in admin, then update
   // This requires knowing an admin password, so just guide the user
   process.stderr.write('\nBoth methods failed. Please set the role manually:\n')
-  process.stderr.write(`1. Go to https://console.firebase.google.com/project/dentaahs-heritage/firestore/data\n`)
+  process.stderr.write(`1. Go to https://console.firebase.google.com/project/boutique-f2fcb/firestore/data\n`)
   process.stderr.write(`2. Find the user document for ${email}\n`)
   process.stderr.write(`3. Set field role = "${role}" (string value)\n`)
   process.exit(1)

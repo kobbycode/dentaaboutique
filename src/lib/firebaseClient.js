@@ -12,6 +12,8 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 }
 
+const DATABASE_ID = process.env.NEXT_PUBLIC_FIREBASE_DATABASE_ID || '(default)'
+
 export function isFirebaseConfigured() {
   return Boolean(
     firebaseConfig.apiKey &&
@@ -34,7 +36,7 @@ export function getFirebaseAuth() {
 }
 
 export function getFirebaseDb() {
-  return getFirestore(getFirebaseClientApp())
+  return getFirestore(getFirebaseClientApp(), DATABASE_ID)
 }
 
 export function getFirebaseStorage() {
