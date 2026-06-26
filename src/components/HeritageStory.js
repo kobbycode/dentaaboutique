@@ -3,7 +3,6 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { staggerContainer, fadeInUp, slideInLeft, slideInRight } from '@/lib/animations';
-import KenteSwatch from './KenteSwatch';
 import Image from 'next/image';
 import { useSiteConfig } from '@/lib/siteConfig';
 

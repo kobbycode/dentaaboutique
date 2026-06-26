@@ -7,8 +7,8 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import KenteSwatch from '@/components/KenteSwatch';
 import { categories } from '@/data/products';
+import EmptyState from '@/components/EmptyState';
 import { loadCatalogClient, loadApprovedReviewStats, applyReviewStats } from '@/lib/catalogClient';
 import { fadeInUp, staggerContainer } from '@/lib/animations';
 import { formatCurrency } from '@/lib/currency';
@@ -55,9 +55,7 @@ function ProductImage({ product }) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
-          <div className="absolute inset-0">
-            <KenteSwatch palette={palette} />
-          </div>
+          <EmptyState message="No image" />
         )}
 
         {product.compareAt && (

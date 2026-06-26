@@ -6,10 +6,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import KenteSwatch from '@/components/KenteSwatch';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/currency';
-import { DEFAULT_PALETTE } from '@/lib/theme';
+import EmptyState from '@/components/EmptyState';
 
 
 
@@ -72,7 +71,7 @@ export default function CartPage() {
                       {item.image ? (
                         <Image src={item.image} alt={item.name} fill className="object-cover" sizes="96px" />
                       ) : (
-                        <KenteSwatch palette={item.palette || DEFAULT_PALETTE} />
+                        <EmptyState message="No image" />
                       )}
                     </div>
 

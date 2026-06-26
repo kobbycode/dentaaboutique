@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/currency';
-import KenteSwatch from './KenteSwatch';
-import { DEFAULT_PALETTE } from '@/lib/theme';
+import EmptyState from './EmptyState';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 
 
@@ -19,6 +19,8 @@ export default function CartDrawer({ open, onClose }) {
   } = useCart();
 
   const [couponInput, setCouponInput] = useState('');
+  const drawerRef = useRef(null);
+  useFocusTrap(drawerRef, open);
 
   const handleApplyCoupon = async () => {
     const ok = await applyCoupon(couponInput);
@@ -38,10 +40,14 @@ export default function CartDrawer({ open, onClose }) {
           />
 
           <motion.aside
+            ref={drawerRef}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping cart"
             className="fixed top-0 right-0 bottom-0 w-full sm:w-[420px] bg-onyx border-l border-white/[0.06] z-50 flex flex-col"
           >
             <div className="flex items-center justify-between px-6 h-20 border-b border-white/[0.06]">
@@ -89,7 +95,7 @@ export default function CartDrawer({ open, onClose }) {
                       {item.image ? (
                         <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
                       ) : (
-                        <KenteSwatch palette={item.palette || DEFAULT_PALETTE} />
+                        <EmptyState message="No image" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -101,15 +107,17 @@ export default function CartDrawer({ open, onClose }) {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => updateQty(item.id, item.size, item.qty - 1)}
+                            aria-label={`Decrease quantity of ${item.name}`}
                             className="w-6 h-6 rounded-lg bg-white/[0.05] flex items-center justify-center text-white/40 hover:text-white text-xs transition-colors"
                           >
                             &minus;
                           </button>
-                          <span className="text-sm font-medium text-white w-5 text-center">
+                          <span className="text-sm font-medium text-white w-5 text-center" aria-live="polite" aria-label={`Quantity: ${item.qty}`}>
                             {item.qty}
                           </span>
                           <button
                             onClick={() => updateQty(item.id, item.size, item.qty + 1)}
+                            aria-label={`Increase quantity of ${item.name}`}
                             className="w-6 h-6 rounded-lg bg-white/[0.05] flex items-center justify-center text-white/40 hover:text-white text-xs transition-colors"
                           >
                             +
@@ -121,6 +129,7 @@ export default function CartDrawer({ open, onClose }) {
                           </span>
                           <button
                             onClick={() => removeItem(item.id, item.size)}
+                            aria-label={`Remove ${item.name} from cart`}
                             className="text-white/20 hover:text-red-400 transition-colors"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -142,11 +151,13 @@ export default function CartDrawer({ open, onClose }) {
                   <div className="space-y-2">
                     <div className="flex gap-2">
                       <input
+                        id="coupon-input"
                         type="text"
                         value={couponInput}
                         onChange={e => setCouponInput(e.target.value.toUpperCase())}
                         onKeyDown={e => e.key === 'Enter' && handleApplyCoupon()}
                         placeholder="Coupon code"
+                        aria-label="Coupon code"
                         className="flex-1 h-9 px-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-xs placeholder-white/20 focus:outline-none focus:border-gold/40 transition-all tracking-widest"
                       />
                       <button

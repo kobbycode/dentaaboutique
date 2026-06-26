@@ -8,10 +8,9 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useAuth } from '@/context/AuthContext';
-import KenteSwatch from '@/components/KenteSwatch';
 import { formatCurrency } from '@/lib/currency';
 import { ORDER_STATUS_COLORS as statusColors } from '@/lib/status';
-import { DEFAULT_PALETTE } from '@/lib/theme';
+import EmptyState from '@/components/EmptyState';
 import SkeletonAccount from '@/components/SkeletonAccount';
 import { doc, updateDoc, collection, addDoc, deleteDoc, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { getFirebaseDb, getFirebaseAuth } from '@/lib/firebaseClient';
@@ -237,7 +236,7 @@ export default function AccountPage() {
                               {item.image ? (
                                 <Image src={item.image} alt={item.name} fill className="object-cover" sizes="40px" />
                               ) : (
-                                <KenteSwatch palette={item.palette || DEFAULT_PALETTE} />
+                                <EmptyState message="No image" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">

@@ -4,9 +4,12 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
+import Fuse from 'fuse.js';
 import { categories } from '@/data/products';
 import { loadCatalogClient, applyReviewStats, loadApprovedReviewStats } from '@/lib/catalogClient';
 import { formatCurrency } from '@/lib/currency';
+import EmptyState from './EmptyState';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 const quickCategories = categories.filter((category) => category.id !== 'all').slice(0, 5);
 
@@ -15,19 +18,31 @@ export default function SearchOverlay({ open, onClose, initialQuery = '' }) {
   const [query, setQuery] = useState(initialQuery);
   const [products, setProducts] = useState([]);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
+  useFocusTrap(panelRef, open);
+
+  // Fuse.js instance — rebuilt when product list changes
+  const fuse = useMemo(
+    () =>
+      new Fuse(products, {
+        keys: [
+          { name: 'name', weight: 0.5 },
+          { name: 'category', weight: 0.2 },
+          { name: 'description', weight: 0.15 },
+          { name: 'weavePattern', weight: 0.1 },
+          { name: 'origin', weight: 0.05 },
+        ],
+        threshold: 0.35,   // 0 = exact, 1 = match anything
+        includeScore: true,
+        minMatchCharLength: 2,
+      }),
+    [products]
+  );
 
   const results = useMemo(() => {
     if (query.trim().length === 0) return [];
-
-    const normalizedQuery = query.toLowerCase();
-    return products.filter((product) =>
-      (product.name || '').toLowerCase().includes(normalizedQuery) ||
-      (product.category || '').toLowerCase().includes(normalizedQuery) ||
-      (product.description || '').toLowerCase().includes(normalizedQuery) ||
-      (product.weavePattern || '').toLowerCase().includes(normalizedQuery) ||
-      (product.origin || '').toLowerCase().includes(normalizedQuery)
-    );
-  }, [products, query]);
+    return fuse.search(query).map((r) => r.item);
+  }, [fuse, query]);
 
   const popularProducts = useMemo(
     () => [...products].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)).slice(0, 3),
@@ -90,10 +105,14 @@ export default function SearchOverlay({ open, onClose, initialQuery = '' }) {
 
           {/* Panel */}
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: -24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.97 }}
             transition={{ duration: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Product search"
             className="fixed top-[10vh] inset-x-0 z-[61] flex justify-center px-4"
           >
             <div className="w-full max-w-2xl glass-gold rounded-2xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.6),0_0_0_1px_rgba(212,175,55,0.12)]">
@@ -104,9 +123,13 @@ export default function SearchOverlay({ open, onClose, initialQuery = '' }) {
                 </svg>
                 <input
                   ref={inputRef}
+                  id="search-input"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder="Search collections, patterns, occasions…"
+                  aria-label="Search products"
+                  aria-autocomplete="list"
+                  aria-controls="search-results"
                   className="flex-1 bg-transparent text-white placeholder-white/30 text-sm focus:outline-none"
                 />
                 <kbd className="hidden sm:block px-2 py-1 rounded bg-white/[0.06] border border-white/[0.1] text-[10px] text-white/30 font-sans tracking-wider">
@@ -114,7 +137,7 @@ export default function SearchOverlay({ open, onClose, initialQuery = '' }) {
                 </kbd>
               </div>
 
-              <div className="max-h-[60vh] overflow-y-auto">
+              <div id="search-results" className="max-h-[60vh] overflow-y-auto" role="listbox" aria-label="Search results">
                 {/* Results */}
                 {results.length > 0 ? (
                   <div className="p-3 space-y-1">
@@ -132,7 +155,7 @@ export default function SearchOverlay({ open, onClose, initialQuery = '' }) {
                           {product.image ? (
                             <Image src={product.image} alt={product.name} fill className="object-cover" sizes="48px" />
                           ) : (
-                            <div className="absolute inset-0 bg-white/[0.06]" />
+                            <EmptyState message="No image" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -184,7 +207,7 @@ export default function SearchOverlay({ open, onClose, initialQuery = '' }) {
                             {product.image ? (
                               <Image src={product.image} alt={product.name} fill className="object-cover" sizes="40px" />
                             ) : (
-                              <div className="absolute inset-0 bg-white/[0.06]" />
+                              <EmptyState message="No image" />
                             )}
                           </div>
                           <p className="text-sm text-white/70 group-hover:text-gold transition-colors truncate flex-1">

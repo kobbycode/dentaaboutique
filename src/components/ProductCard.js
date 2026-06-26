@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { formatCurrency } from '@/lib/currency';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import KenteSwatch from './KenteSwatch';
+import EmptyState from './EmptyState';
 import { DEFAULT_PALETTE } from '@/lib/theme';
 
 export default function ProductCard({ product, index }) {
@@ -46,9 +46,7 @@ export default function ProductCard({ product, index }) {
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
-            <div className="absolute inset-0">
-              <KenteSwatch palette={palette} />
-            </div>
+            <EmptyState message="No image available" />
           )}
 
           {product.discountPercent > 0 && (

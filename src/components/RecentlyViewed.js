@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { getRecentlyViewed } from '@/lib/recentlyViewed';
-import KenteSwatch from './KenteSwatch';
+import EmptyState from './EmptyState';
 import { formatCurrency } from '@/lib/currency';
 
 export default function RecentlyViewed() {
@@ -33,7 +33,7 @@ export default function RecentlyViewed() {
                 {item.image ? (
                   <Image src={item.image} alt={item.name} fill className="object-cover" sizes="112px" />
                 ) : (
-                  <KenteSwatch palette={item.palette} />
+                  <EmptyState message="No image" />
                 )}
               </div>
             </motion.div>

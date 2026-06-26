@@ -6,11 +6,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import KenteSwatch from '@/components/KenteSwatch';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/currency';
-import { DEFAULT_PALETTE } from '@/lib/theme';
+import EmptyState from '@/components/EmptyState';
 import { staggerContainer, fadeInUp } from '@/lib/animations';
 
 export default function WishlistPage() {
@@ -91,9 +90,7 @@ export default function WishlistPage() {
                               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                             />
                           ) : (
-                            <div className="absolute inset-0">
-                              <KenteSwatch palette={product.palette || ['#C0392B', '#D4AF37', '#1A1A2E']} />
-                            </div>
+                            <EmptyState message="No image" />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-onyx/80 via-transparent to-transparent" />
                           <div className="absolute top-3 left-3">

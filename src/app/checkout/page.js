@@ -8,8 +8,8 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import KenteSwatch from '@/components/KenteSwatch';
 import { useCart } from '@/context/CartContext';
+import EmptyState from '@/components/EmptyState';
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useSiteConfig } from '@/lib/siteConfig';
@@ -186,7 +186,7 @@ export default function CheckoutPage() {
                           {item.image ? (
                             <Image src={item.image} alt={item.name} fill className="object-cover" sizes="48px" />
                           ) : (
-                            <KenteSwatch palette={item.palette || ['#C0392B', '#D4AF37', '#1A1A2E']} />
+                            <EmptyState message="No image" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">

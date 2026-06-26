@@ -9,7 +9,7 @@ import { getFirebaseDb, getFirebaseStorage } from '@/lib/firebaseClient';
 import { products as hardcodedProducts, categories } from '@/data/products';
 import { productToOverridePayload, buildProductCatalog } from '@/lib/mergeProducts';
 import { formatCurrency } from '@/lib/currency';
-import KenteSwatch from '@/components/KenteSwatch';
+import EmptyState from '@/components/EmptyState';
 import AutoExpandTextarea from '@/components/admin/responsive/AutoExpandTextarea';
 
 const productImages = {
@@ -37,6 +37,7 @@ export default function AdminProductsPage() {
   const [saving, setSaving] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
 
@@ -200,61 +201,69 @@ export default function AdminProductsPage() {
     const files = Array.from(e.target.files);
     if (!files.length) return;
 
+    setUploadError(null);
     setUploading(true);
     setUploadProgress(0);
 
-    const storage = getFirebaseStorage();
-    const uploadedUrls = [];
+    try {
+      const storage = getFirebaseStorage();
+      const uploadedUrls = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
-      const uploadTask = uploadBytesResumable(storageRef, file);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, file);
 
-      await new Promise((resolve, reject) => {
-        uploadTask.on(
-          'state_changed',
-          (snapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            const overallProgress = Math.round(((i + progress / 100) / files.length) * 100);
-            setUploadProgress(overallProgress);
-          },
-          (error) => {
-            console.error('Upload error:', error);
-            reject(error);
-          },
-          async () => {
-            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-            uploadedUrls.push(downloadURL);
-            resolve();
-          }
-        );
-      });
+        await new Promise((resolve, reject) => {
+          uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+              const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+              const overallProgress = Math.round(((i + progress / 100) / files.length) * 100);
+              setUploadProgress(overallProgress);
+            },
+            (error) => {
+              console.error('Upload error:', error);
+              reject(error);
+            },
+            async () => {
+              const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+              uploadedUrls.push(downloadURL);
+              resolve();
+            }
+          );
+        });
+      }
+
+      if (isEdit) {
+        setEditForm((prev) => {
+          const nextImages = [...(prev.images || []), ...uploadedUrls];
+          return {
+            ...prev,
+            images: nextImages,
+            image: nextImages[0] || '',
+          };
+        });
+      } else {
+        setForm((prev) => {
+          const nextImages = [...(prev.images || []), ...uploadedUrls];
+          return {
+            ...prev,
+            images: nextImages,
+            image: nextImages[0] || '',
+          };
+        });
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      setUploadError(error?.code === 'storage/unauthorized'
+        ? 'Upload failed — permission denied. Make sure Firebase Storage rules are deployed.'
+        : error?.message || 'Upload failed. Please try again.');
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+      e.target.value = '';
     }
-
-    if (isEdit) {
-      setEditForm((prev) => {
-        const nextImages = [...(prev.images || []), ...uploadedUrls];
-        return {
-          ...prev,
-          images: nextImages,
-          image: nextImages[0] || '',
-        };
-      });
-    } else {
-      setForm((prev) => {
-        const nextImages = [...(prev.images || []), ...uploadedUrls];
-        return {
-          ...prev,
-          images: nextImages,
-          image: nextImages[0] || '',
-        };
-      });
-    }
-
-    setUploading(false);
-    setUploadProgress(0);
-    e.target.value = '';
   };
 
   const removeImage = (index, isEdit = false) => {
@@ -551,13 +560,9 @@ export default function AdminProductsPage() {
                       {imgSrc ? (
                         <Image src={imgSrc} alt={product.name} fill className="object-cover" sizes="(max-width: 640px) 50vw, 25vw" />
                       ) : product.palette ? (
-                        <KenteSwatch palette={product.palette} />
+                        <EmptyState message="No image" />
                       ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <svg className="w-8 h-8 text-white/10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                          </svg>
-                        </div>
+                        <EmptyState message="No image" />
                       )}
                       {/* CMS badge */}
                       {isCms && (
@@ -861,6 +866,12 @@ export default function AdminProductsPage() {
                           <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-gold transition-all duration-150" style={{ width: `${uploadProgress}%` }}></div>
                           </div>
+                        </div>
+                      )}
+
+                      {uploadError && (
+                        <div className="mt-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                          {uploadError}
                         </div>
                       )}
 
@@ -1254,6 +1265,12 @@ export default function AdminProductsPage() {
                           <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-gold transition-all duration-150" style={{ width: `${uploadProgress}%` }}></div>
                           </div>
+                        </div>
+                      )}
+
+                      {uploadError && (
+                        <div className="mt-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                          {uploadError}
                         </div>
                       )}
 

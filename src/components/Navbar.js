@@ -111,7 +111,7 @@ export default function Navbar() {
           boxShadow: scrolled ? '0 4px 30px rgba(0,0,0,0.4)' : 'none',
         }}
       >
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 h-16 sm:h-20 flex items-center justify-between">
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 h-16 sm:h-20 flex items-center justify-between" aria-label="Main navigation">
           <Link href="/" className="flex items-center group shrink-0" aria-label="Dentaa's Heritage Boutique Home">
             <div className="relative h-10 w-24 sm:h-14 sm:w-32 lg:h-16 lg:w-40 transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(212,175,55,0.5)]">
               <Image
@@ -132,6 +132,7 @@ export default function Navbar() {
                 <Link
                   key={link.label}
                   href={link.href}
+                  aria-current={active ? 'page' : undefined}
                   className={`relative text-sm font-medium tracking-widest uppercase transition-colors duration-300 group ${
                     active ? 'text-gold' : 'text-white/75 hover:text-gold'
                   }`}
@@ -234,6 +235,7 @@ export default function Navbar() {
                       key={link.label}
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
+                      aria-current={active ? 'page' : undefined}
                       className={`text-sm font-medium tracking-widest uppercase py-3 border-b border-white/[0.04] last:border-0 transition-colors ${
                         active ? 'text-gold' : 'text-white/75 hover:text-gold'
                       }`}

@@ -1,5 +1,6 @@
 import './globals.css';
 import Providers from './Providers';
+import SkipToContent from '@/components/SkipToContent';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import BackToTop from '@/components/BackToTop';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -59,8 +60,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className="scroll-smooth">
       <body className="antialiased">
+        {/* Skip link must be the very first focusable element */}
+        <SkipToContent />
         <Providers>
-          {children}
+          <main id="main">
+            {children}
+          </main>
           <WhatsAppFloat />
           <ScrollToTop />
           <BackToTop />

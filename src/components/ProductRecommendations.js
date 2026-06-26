@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { loadCatalogClient, loadApprovedReviewStats, applyReviewStats } from '@/lib/catalogClient';
 import { addRecentlyViewed, getRecentlyViewed } from '@/lib/recentlyViewed';
-import KenteSwatch from './KenteSwatch';
+import EmptyState from './EmptyState';
 import { formatCurrency } from '@/lib/currency';
 
 export default function ProductRecommendations({ currentProductId, category }) {
@@ -99,9 +99,7 @@ export default function ProductRecommendations({ currentProductId, category }) {
                     sizes="192px"
                   />
                 ) : (
-                  <div className="absolute inset-0">
-                    <KenteSwatch palette={product.palette} />
-                  </div>
+                  <EmptyState message="No image available" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-onyx/80 via-transparent to-transparent pointer-events-none" />
               </div>

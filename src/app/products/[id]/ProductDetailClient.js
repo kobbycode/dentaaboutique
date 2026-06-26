@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import KenteSwatch from '@/components/KenteSwatch';
+import EmptyState from '@/components/EmptyState';
 import ImageLightbox from '@/components/ImageLightbox';
 import SizeGuideModal from '@/components/SizeGuideModal';
 import { sizes } from '@/data/products';
@@ -302,7 +302,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
                     {imgSrc ? (
                       <Image src={imgSrc} alt={product.name} fill className="object-cover hover:scale-[1.02] transition-transform duration-700" sizes="(max-width: 1024px) 100vw, 50vw" priority />
                     ) : (
-                      <div className="absolute inset-0"><KenteSwatch palette={product.palette} /></div>
+                      <EmptyState message="No product image available" />
                     )}
 
                     {imgSrc && (
@@ -639,7 +639,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
                           {r.image ? (
                             <Image src={r.image} alt={r.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 33vw" />
                           ) : (
-                            <div className="absolute inset-0"><KenteSwatch palette={r.palette} /></div>
+                            <EmptyState message="No image" />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                           <div className="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -677,10 +677,12 @@ export default function ProductDetailClient({ product: initialProduct }) {
             style={{ background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid rgba(255,255,255,0.06)' }}
           >
             <div className="max-w-2xl mx-auto flex items-center gap-3">
-              {imgSrc && (
+              {imgSrc ? (
                 <div className="w-8 h-10 sm:w-10 sm:h-12 rounded-lg overflow-hidden flex-shrink-0 relative">
                   <Image src={imgSrc} alt={product.name} fill className="object-cover" sizes="40px" />
                 </div>
+              ) : (
+                <EmptyState message="No image" className="w-8 h-10 sm:w-10 sm:h-12" />
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-white text-xs sm:text-sm font-medium truncate">{product.name}</p>

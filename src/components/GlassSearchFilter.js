@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { loadCatalogClient, loadApprovedReviewStats, applyReviewStats } from '@/lib/catalogClient';
 import { formatCurrency } from '@/lib/currency';
+import EmptyState from './EmptyState';
 
 const categories = [
   { id: 'all', label: 'All' },
@@ -157,7 +158,7 @@ export default function GlassSearchFilter() {
                             {product.image ? (
                               <Image src={product.image} alt={product.name} fill className="object-cover" sizes="40px" />
                             ) : (
-                              <div className="w-full h-full bg-white/[0.06] rounded-lg" />
+                              <EmptyState message="No image" />
                             )}
                           </div>
                           <div className="flex-1 min-w-0">

@@ -20,6 +20,7 @@ export default function AdminJournalPage() {
   const [saving, setSaving] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [editingPost, setEditingPost] = useState(null);
@@ -82,6 +83,7 @@ export default function AdminJournalPage() {
     const file = e.target.files[0];
     if (!file) return;
 
+    setUploadError(null);
     setUploading(true);
     setUploadProgress(0);
 
@@ -114,6 +116,9 @@ export default function AdminJournalPage() {
       });
     } catch (err) {
       console.error(err);
+      setUploadError(err?.code === 'storage/unauthorized'
+        ? 'Upload failed — permission denied. Make sure Firebase Storage rules are deployed.'
+        : err?.message || 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
       setUploadProgress(0);
@@ -475,6 +480,12 @@ export default function AdminJournalPage() {
                         </div>
                       )}
 
+                      {uploadError && (
+                        <div className="mt-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                          {uploadError}
+                        </div>
+                      )}
+
                       {form.image && (
                         <div className="mt-3 relative w-32 aspect-[16/10] rounded-lg overflow-hidden border border-white/10 bg-onyx">
                           <Image src={form.image} alt="Cover Preview" fill className="object-cover" />
@@ -619,6 +630,12 @@ export default function AdminJournalPage() {
                           <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-gold" style={{ width: `${uploadProgress}%` }} />
                           </div>
+                        </div>
+                      )}
+
+                      {uploadError && (
+                        <div className="mt-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                          {uploadError}
                         </div>
                       )}
 
