@@ -9,9 +9,6 @@ import Footer from '@/components/Footer';
 import { fadeInUp, staggerContainer } from '@/lib/animations';
 import { collection, getDocs } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebaseClient';
-import journalPosts from '@/data/journalPosts';
-
-const staticPosts = journalPosts;
 
 export default function JournalPage() {
   const [posts, setPosts] = useState([]);
@@ -22,16 +19,11 @@ export default function JournalPage() {
       try {
         const db = getFirebaseDb();
         const snap = await getDocs(collection(db, 'journal_posts'));
-        if (snap.docs.length > 0) {
-          const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d._deleted);
-          items.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-          setPosts(items);
-        } else {
-          setPosts(staticPosts);
-        }
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => !d._deleted);
+        items.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        setPosts(items);
       } catch (e) {
         console.error('Error loading journal posts:', e);
-        setPosts(staticPosts);
       }
     }
     load();

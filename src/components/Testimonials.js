@@ -5,14 +5,6 @@ import { motion } from 'framer-motion';
 import { collection, getDocs, query, limit } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebaseClient';
 import { useSiteConfig } from '@/lib/siteConfig';
-import collectorStories from '@/data/collectorStories';
-
-const STATIC_TESTIMONIALS = collectorStories.map(s => ({
-  quote: s.text,
-  name: s.name,
-  title: s.role,
-  stars: s.rating,
-}));
 
 function TestimonialCard({ t }) {
   return (
@@ -73,7 +65,7 @@ function MarqueeRow({ items, direction = 1 }) {
 export default function Testimonials() {
   const { config } = useSiteConfig();
   const tc = config.homepage.testimonials;
-  const [testimonials, setTestimonials] = useState(STATIC_TESTIMONIALS);
+  const [testimonials, setTestimonials] = useState([]);
 
   useEffect(() => {
     async function load() {
@@ -86,7 +78,7 @@ export default function Testimonials() {
           title: d.data().role || '',
           stars: d.data().rating || 5,
         }));
-        if (snap.docs.length > 0) setTestimonials(docs);
+        setTestimonials(docs);
       } catch (e) {
         console.error('Error loading testimonials:', e);
       }

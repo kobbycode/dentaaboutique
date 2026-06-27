@@ -9,7 +9,6 @@ import { getFirebaseDb, getFirebaseStorage } from '@/lib/firebaseClient';
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import Link from 'next/link';
-import journalPosts from '@/data/journalPosts';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 
 export default function AdminJournalPage() {
@@ -54,17 +53,6 @@ export default function AdminJournalPage() {
         const db = getFirebaseDb();
         const snap = await getDocs(query(collection(db, 'journal_posts'), limit(200)));
         let items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (snap.docs.length === 0) {
-          for (const post of journalPosts) {
-            const docId = post.slug || post.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-            const db2 = getFirebaseDb();
-            await setDoc(doc(db2, 'journal_posts', docId), {
-              ...post,
-              createdAt: new Date().toISOString(),
-            });
-            items.push({ id: docId, ...post, createdAt: new Date().toISOString() });
-          }
-        }
         items = items.filter(p => !p._deleted);
         items.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
         setPosts(items);

@@ -7,7 +7,6 @@ import { collection, getDocs, addDoc, updateDoc, doc, query, limit } from 'fireb
 import { getFirebaseDb } from '@/lib/firebaseClient';
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
-import collectorStories from '@/data/collectorStories';
 import ConfirmDialog from '@/components/admin/ConfirmDialog';
 
 export default function AdminCollectorStoriesPage() {
@@ -26,15 +25,6 @@ export default function AdminCollectorStoriesPage() {
         const db = getFirebaseDb();
         const snap = await getDocs(query(collection(db, 'testimonials'), limit(200)));
         let list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (snap.docs.length === 0) {
-          for (const story of collectorStories) {
-            const ref = await addDoc(collection(db, 'testimonials'), {
-              ...story,
-              createdAt: new Date().toISOString(),
-            });
-            list.push({ id: ref.id, ...story, createdAt: new Date().toISOString() });
-          }
-        }
         list = list.filter(t => !t._deleted);
         setTestimonials(list);
       } catch (e) {

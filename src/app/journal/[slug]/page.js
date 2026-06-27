@@ -9,7 +9,6 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebaseClient';
-import journalPosts from '@/data/journalPosts';
 
 export default function JournalPostPage() {
   const params = useParams();
@@ -18,7 +17,6 @@ export default function JournalPostPage() {
 
   useEffect(() => {
     async function load() {
-      const staticPost = journalPosts.find(p => p.slug === params.slug);
       try {
         const db = getFirebaseDb();
         const q = query(
@@ -30,12 +28,9 @@ export default function JournalPostPage() {
         const active = snap.docs.filter(d => !d.data()._deleted);
         if (active.length > 0) {
           setPost({ id: active[0].id, ...active[0].data() });
-        } else if (staticPost) {
-          setPost(staticPost);
         }
       } catch (e) {
         console.error('Error loading journal post:', e);
-        if (staticPost) setPost(staticPost);
       }
       setLoading(false);
     }
