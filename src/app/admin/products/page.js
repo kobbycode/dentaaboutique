@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { doc, setDoc, collection, getDocs, deleteDoc, updateDoc } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { getFirebaseDb, getFirebaseStorage } from '@/lib/firebaseClient';
+import { invalidateCatalogCache } from '@/lib/catalogClient';
 import { products as hardcodedProducts, categories } from '@/data/products';
 import { productToOverridePayload, buildProductCatalog } from '@/lib/mergeProducts';
 import { formatCurrency } from '@/lib/currency';
@@ -374,6 +375,7 @@ export default function AdminProductsPage() {
         details: '',
       });
       setShowAddForm(false);
+      invalidateCatalogCache();
       const snap = await getDocs(collection(db, 'cms_products'));
       setCmsProducts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     } catch (e) {
@@ -436,6 +438,7 @@ export default function AdminProductsPage() {
         overrideSnap.docs.forEach(d => { overrideMap[d.id] = d.data(); });
         setOverrides(overrideMap);
       }
+      invalidateCatalogCache();
       setShowEditForm(false);
       setEditingProduct(null);
     } catch (e) {
@@ -457,6 +460,7 @@ export default function AdminProductsPage() {
         await setDoc(doc(db, 'product_overrides', id), { _deleted: true }, { merge: true });
         setOverrides(prev => ({ ...prev, [id]: { ...(prev[id] || {}), _deleted: true } }));
       }
+      invalidateCatalogCache();
     } catch (e) {
       console.error('Error deleting product:', e);
     }
