@@ -81,25 +81,35 @@ export async function generateStaticParams() {
   return cmsProds.map((p) => ({ id: p.slug }));
 }
 
+function ogPrice(product) {
+  if (product.priceType === 'variable' && product.priceMin != null && product.priceMax != null)
+    return `\u20B5${product.priceMin} \u2013 \u20B5${product.priceMax}`;
+  if (product.price) return `\u20B5${product.price}`;
+  return '';
+}
+
 // Dynamic per-product SEO metadata
 export async function generateMetadata({ params }) {
   const cmsProds = await getCmsProducts();
   const product = resolveProduct(cmsProds, params.id);
   if (!product) return { title: 'Product Not Found' };
 
+  const priceStr = ogPrice(product);
+  const ogDescription = priceStr ? `${priceStr} \u2014 ${product.description}` : product.description;
+
   return {
     title: product.name,
-    description: product.description,
+    description: ogDescription,
     openGraph: {
       title: `${product.name} | Dentaa's Heritage Boutique`,
-      description: product.description,
+      description: ogDescription,
       images: product.image ? [{ url: product.image, width: 1000, height: 1250, alt: product.name }] : [],
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
       title: product.name,
-      description: product.description,
+      description: ogDescription,
       images: product.image ? [product.image] : [],
     },
   };
