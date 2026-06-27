@@ -16,6 +16,14 @@ function mapFields(fields) {
   return out;
 }
 
+function makeSlug(name, docId, seen) {
+  const base = (name || '').toLowerCase().replace(/\s+/g, '-').replace(/'/g, '') || 'product';
+  if (!seen.has(base)) return base;
+  const suffixed = base + '-' + docId.slice(-6);
+  if (!seen.has(suffixed)) return suffixed;
+  return base + '--' + docId.slice(-6);
+}
+
 async function getCmsProducts() {
   try {
     const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
@@ -30,13 +38,18 @@ async function getCmsProducts() {
     const data = await res.json();
     const docs = data.documents || [];
 
+    const seen = new Map();
     return docs.map(d => {
+      const docId = d.name.split('/').pop();
       const f = mapFields(d.fields || {});
+      const rawSlug = (f.slug || f.name || '').replace(/'/g, '').toLowerCase().replace(/\s+/g, '-');
+      const slug = makeSlug(rawSlug || f.name, docId, seen);
+      seen.set(slug, true);
       return {
-        id: `cms_${d.name.split('/').pop()}`,
+        id: `cms_${docId}`,
         _cms: true,
         name: f.name || '',
-        slug: (f.slug || f.name?.toLowerCase().replace(/\s+/g, '-') || '').replace(/'/g, ''),
+        slug,
         price: Number(f.price) || 0,
         priceType: f.priceType || 'fixed',
         priceMin: f.priceMin ? Number(f.priceMin) : undefined,
@@ -71,7 +84,7 @@ export async function generateStaticParams() {
 // Dynamic per-product SEO metadata
 export async function generateMetadata({ params }) {
   const cmsProds = await getCmsProducts();
-  const product = cmsProds.find((p) => p.slug === params.id || String(p.id) === String(params.id));
+  const product = resolveProduct(cmsProds, params.id);
   if (!product) return { title: 'Product Not Found' };
 
   return {
@@ -92,10 +105,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
+function resolveProduct(products, param) {
+  return products.find((p) => p.slug === param || String(p.id) === String(param));
+}
+
 // Server component — resolves product by slug from CMS, then passes to client
 export default async function ProductPage({ params }) {
   const cmsProds = await getCmsProducts();
-  const product = cmsProds.find((p) => p.slug === params.id || String(p.id) === String(params.id));
+  const product = resolveProduct(cmsProds, params.id);
   if (!product) notFound();
   return <ProductDetailClient product={product} />;
 }

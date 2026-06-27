@@ -26,16 +26,27 @@ export function productToOverridePayload(product) {
 
 export function buildProductCatalog({ overrides = {}, cmsProducts = [] } = {}) {
   // CMS products added via admin panel come FIRST, newest first
+  const seen = new Map();
   const cms = cmsProducts
     .filter((p) => !p._deleted)
-    .map((p) => ({
-      ...p,
-      id: `cms_${p.id}`,
-      _cms: true,
-      slug: (p.slug || p.name?.toLowerCase().replace(/\s+/g, '-') || '').replace(/'/g, ''),
-      image: p.image || null,
-      images: p.images || (p.image ? [p.image] : []),
-    }))
+    .map((p) => {
+      const docId = String(p.id);
+      const base = (p.slug || p.name || '').replace(/'/g, '').toLowerCase().replace(/\s+/g, '-') || 'product';
+      let slug = base;
+      if (seen.has(slug)) {
+        slug = base + '-' + docId.slice(-6);
+        if (seen.has(slug)) slug = base + '--' + docId.slice(-6);
+      }
+      seen.set(slug, true);
+      return {
+        ...p,
+        id: `cms_${p.id}`,
+        _cms: true,
+        slug,
+        image: p.image || null,
+        images: p.images || (p.image ? [p.image] : []),
+      };
+    })
     .sort((a, b) => {
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
