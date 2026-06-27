@@ -7,8 +7,10 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { DEFAULTS } from '@/lib/siteConfigDefaults';
 import { OrganizationJsonLd } from '@/components/JsonLd';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dentaahs-heritage.vercel.app';
+
 export const metadata = {
-  metadataBase: new URL('https://dentaahs-heritage.web.app'),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Dentaa's Heritage Boutique — Premium African Fashion",
     template: "%s | Dentaa's Heritage Boutique",
@@ -73,8 +75,8 @@ export default function RootLayout({ children }) {
         <OrganizationJsonLd
           siteName={d.siteName}
           tagline={d.tagline}
-          url="https://dentaahs-heritage.web.app"
-          logo="https://dentaahs-heritage.web.app/logo.png"
+          url={siteUrl}
+          logo={`${siteUrl}/logo.png`}
           contact={d.contact}
         />
       </body>

@@ -1,5 +1,6 @@
 import LegalPage from '@/components/LegalPage';
 import { DEFAULTS } from '@/lib/siteConfigDefaults';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dentaahs-heritage.vercel.app';
 const contact = DEFAULTS.contact;
 
 export const metadata = {
@@ -11,7 +12,7 @@ const sections = [
   {
     heading: 'Acceptance of Terms',
     body: [
-      'By using dentaahs-heritage.web.app you agree to these terms. If you do not agree, please do not use our website.',
+      `By using ${siteUrl} you agree to these terms. If you do not agree, please do not use our website.`,
     ],
   },
   {
