@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebaseClient';
-import { products } from '@/data/products';
 import { useNotifications } from '@/context/NotificationContext';
 import { ORDER_STATUS_COLORS as statusColors, ORDER_STATUS_LABELS as STATUS_LABELS, ORDER_STATUS_HEX as colorMap } from '@/lib/status';
 import { formatGHS } from '@/lib/currency';
@@ -284,9 +283,7 @@ export default function AdminDashboard() {
   const newBespoke = useMemo(() => bespoke.filter(r => r.status === 'new' || !r.status).length, [bespoke]);
   const recentOrders = useMemo(() => orders.slice(0, 5), [orders]);
   const totalInventoryValue = useMemo(() => {
-    const staticTotal = products.reduce((sum, p) => sum + (p.price || 0), 0);
-    const cmsTotal = cmsProducts.reduce((sum, p) => sum + (p.price || 0), 0);
-    return staticTotal + cmsTotal;
+    return cmsProducts.reduce((sum, p) => sum + (p.price || 0), 0);
   }, [cmsProducts]);
 
   const quickActions = [
@@ -341,7 +338,7 @@ export default function AdminDashboard() {
         />
         <KpiCard
           label="Products"
-          value={products.length + cmsProducts.length}
+          value={cmsProducts.length}
           accent="bg-purple-500/10"
           icon={<svg className="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>}
         />

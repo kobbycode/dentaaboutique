@@ -1,5 +1,3 @@
-import { products as catalogProducts } from '@/data/products';
-
 /** Fields stored in Firestore product_overrides */
 export function productToOverridePayload(product) {
   return {
@@ -26,11 +24,6 @@ export function productToOverridePayload(product) {
   };
 }
 
-export function mergeProductWithOverride(product, override) {
-  if (!override || override._deleted) return null;
-  return { ...product, ...override };
-}
-
 export function buildProductCatalog({ overrides = {}, cmsProducts = [] } = {}) {
   // CMS products added via admin panel come FIRST, newest first
   const cms = cmsProducts
@@ -44,16 +37,10 @@ export function buildProductCatalog({ overrides = {}, cmsProducts = [] } = {}) {
       images: p.images || (p.image ? [p.image] : []),
     }))
     .sort((a, b) => {
-      // Sort by createdAt descending so newest admin products appear first
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return dateB - dateA;
     });
 
-  // Hardcoded catalog products come after, merged with any admin overrides
-  const legacy = catalogProducts
-    .map((p) => mergeProductWithOverride(p, overrides[String(p.id)]))
-    .filter(Boolean);
-
-  return [...cms, ...legacy];
+  return cms;
 }

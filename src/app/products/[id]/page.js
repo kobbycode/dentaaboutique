@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { getProductBySlug, getProductById, products } from '@/data/products';
 import ProductDetailClient from './ProductDetailClient';
 
 function field(v, fallback = '') {
@@ -63,21 +62,16 @@ async function getCmsProducts() {
   }
 }
 
-// Generate static params for all product slugs
+// Generate static params for all CMS product slugs
 export async function generateStaticParams() {
-  const staticPaths = products.map((p) => ({ id: p.slug }));
   const cmsProds = await getCmsProducts();
-  const cmsPaths = cmsProds.map((p) => ({ id: p.slug }));
-  return [...staticPaths, ...cmsPaths];
+  return cmsProds.map((p) => ({ id: p.slug }));
 }
 
 // Dynamic per-product SEO metadata
 export async function generateMetadata({ params }) {
-  let product = getProductBySlug(params.id) ?? getProductById(params.id);
-  if (!product) {
-    const cmsProds = await getCmsProducts();
-    product = cmsProds.find((p) => p.slug === params.id || String(p.id) === String(params.id));
-  }
+  const cmsProds = await getCmsProducts();
+  const product = cmsProds.find((p) => p.slug === params.id || String(p.id) === String(params.id));
   if (!product) return { title: 'Product Not Found' };
 
   return {
@@ -98,13 +92,10 @@ export async function generateMetadata({ params }) {
   };
 }
 
-// Server component — resolves product by slug OR numeric id, then passes to client
+// Server component — resolves product by slug from CMS, then passes to client
 export default async function ProductPage({ params }) {
-  let product = getProductBySlug(params.id) ?? getProductById(params.id);
-  if (!product) {
-    const cmsProds = await getCmsProducts();
-    product = cmsProds.find((p) => p.slug === params.id || String(p.id) === String(params.id));
-  }
+  const cmsProds = await getCmsProducts();
+  const product = cmsProds.find((p) => p.slug === params.id || String(p.id) === String(params.id));
   if (!product) notFound();
   return <ProductDetailClient product={product} />;
 }
