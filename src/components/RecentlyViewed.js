@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { getRecentlyViewed } from '@/lib/recentlyViewed';
+import { loadCatalogClient } from '@/lib/catalogClient';
 import EmptyState from './EmptyState';
 import { formatCurrency } from '@/lib/currency';
 
@@ -12,7 +13,18 @@ export default function RecentlyViewed() {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    setItems(getRecentlyViewed());
+    async function load() {
+      const recent = getRecentlyViewed();
+      if (recent.length === 0) return;
+      try {
+        const catalog = await loadCatalogClient();
+        const catalogIds = new Set(catalog.map(p => String(p.id)));
+        setItems(recent.filter(i => catalogIds.has(String(i.id))));
+      } catch {
+        setItems(recent);
+      }
+    }
+    load();
   }, []);
 
   if (items.length === 0) return null;
