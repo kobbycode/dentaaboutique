@@ -170,7 +170,7 @@ export default function AdminSidebar() {
       <div className="px-4 py-4 border-b border-white/[0.06]">
         <Link href="/admin" className="flex items-center gap-2.5">
           <div className="relative h-7 w-[72px] shrink-0">
-            <Image src="/logo.png" alt="Dentaah's Admin" fill className="object-contain object-left" sizes="72px" />
+            <Image src="https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg" alt="Dentaah's Admin" fill className="object-contain object-left" sizes="72px" />
           </div>
           <span className="text-[7px] tracking-[0.3em] uppercase text-gold/40 pt-1.5">Admin</span>
         </Link>
@@ -266,7 +266,7 @@ export default function AdminSidebar() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 h-12 bg-onyx/90 backdrop-blur-lg border-b border-white/[0.06]">
         <Link href="/admin" className="flex items-center gap-2">
           <div className="relative h-[22px] w-[64px]">
-            <Image src="/logo.png" alt="Admin" fill className="object-contain object-left" sizes="64px" />
+            <Image src="https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg" alt="Admin" fill className="object-contain object-left" sizes="64px" />
           </div>
         </Link>
         <button

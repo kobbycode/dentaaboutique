@@ -91,7 +91,7 @@ export default function Footer() {
             <Link href="/" className="flex items-start mb-4 group" aria-label="Dentaa's Heritage Boutique Home">
               <div className="relative h-16 w-44 transition-all duration-300 group-hover:drop-shadow-[0_0_16px_rgba(212,175,55,0.5)]">
                 <Image
-                  src="/logo.png"
+                  src="https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg"
                   alt="Dentaa's Heritage Boutique"
                   fill
                   className="object-contain object-left"

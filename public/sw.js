@@ -7,7 +7,7 @@ const STATIC_ASSETS = [
   '/contact',
   '/journal',
   '/bespoke',
-  '/logo.png',
+  'https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg',
   '/favicon.ico',
 ];
 

@@ -16,7 +16,7 @@ messaging.onBackgroundMessage((payload) => {
   const notificationTitle = payload.notification?.title || 'Dentaa\'s Heritage';
   const notificationOptions = {
     body: payload.notification?.body || '',
-    icon: '/logo.png',
+    icon: 'https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg',
   };
 
   self.registration.showNotification(notificationTitle, notificationOptions);

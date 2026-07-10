@@ -36,22 +36,22 @@ export const metadata = {
     type: 'website',
     locale: 'en_US',
     siteName: "Dentaa's Heritage Boutique",
-    images: [{ url: '/og-share.png', width: 1200, height: 630, alt: "Dentaa's Heritage Boutique" }],
+    images: [{ url: 'https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg', width: 1200, height: 630, alt: "Dentaa's Heritage Boutique" }],
   },
   twitter: {
     card: 'summary_large_image',
     title: "Dentaa's Heritage Boutique — Premium African Fashion",
     description: 'Premium African fashion — smocks and handwoven Kente from Ghana.',
-    images: ['/og-share.png'],
+    images: ['https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg'],
   },
   robots: {
     index: true,
     follow: true,
   },
   icons: {
-    icon: '/logo.png',
-    shortcut: '/logo.png',
-    apple: '/logo.png',
+    icon: 'https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg',
+    shortcut: 'https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg',
+    apple: 'https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg',
   },
   manifest: '/manifest.json',
 };
@@ -76,7 +76,7 @@ export default function RootLayout({ children }) {
           siteName={d.siteName}
           tagline={d.tagline}
           url={siteUrl}
-          logo={`${siteUrl}/logo.png`}
+          logo="https://res.cloudinary.com/dlu07cuqx/image/upload/v1783574754/IMG-20260703-WA0005_anelfa.jpg"
           contact={d.contact}
         />
       </body>
