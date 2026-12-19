@@ -166,16 +166,60 @@ export function AuthProvider({ children }) {
 
   const addOrder = useCallback(async (order) => {
     try {
+      let idToken = null;
+      try {
+        const auth = getFirebaseAuth();
+        if (auth.currentUser) {
+          idToken = await auth.currentUser.getIdToken();
+        }
+      } catch {
+        idToken = null;
+      }
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (idToken) headers.Authorization = `Bearer ${idToken}`;
+
+      try {
+        const apiRes = await fetch('/api/orders', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(order),
+        });
+        const apiData = await apiRes.json().catch(() => ({}));
+        if (apiRes.ok && apiData?.orderId) {
+          if (user) await refreshOrders();
+          return {
+            success: true,
+            orderId: apiData.orderId,
+            notificationCreated: Boolean(apiData.notificationCreated),
+          };
+        }
+        if (!apiData?.fallback) {
+          return { error: apiData?.error || 'Unable to create order' };
+        }
+      } catch {
+        // Network/API unavailable — fall back to client Firestore write
+      }
+
       const db = getFirebaseDb();
-      const orderRef = await addDoc(collection(db, 'orders'), {
+      const orderPayload = {
         ...order,
-        userId: user?.uid || 'guest',
+        userId: user?.uid || null,
         email: order.email || user?.email || '',
         status: 'processing',
         createdAt: new Date().toISOString(),
-      });
+      };
+      const orderRef = await addDoc(collection(db, 'orders'), orderPayload);
+
+      // Best-effort email alert
+      fetch('/api/notify-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: orderRef.id, order: orderPayload }),
+      }).catch(() => {});
+
       if (user) await refreshOrders();
-      return { success: true, orderId: orderRef.id };
+      return { success: true, orderId: orderRef.id, notificationCreated: false };
     } catch (e) {
       console.error('Error creating order:', e);
       return { error: 'Unable to create order' };

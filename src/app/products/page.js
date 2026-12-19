@@ -12,6 +12,7 @@ import EmptyState from '@/components/EmptyState';
 import { loadCatalogClient, loadApprovedReviewStats, applyReviewStats } from '@/lib/catalogClient';
 import { fadeInUp, staggerContainer } from '@/lib/animations';
 import { formatCurrency } from '@/lib/currency';
+import { getEffectiveUnitPrice } from '@/lib/pricing';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import RecentlyViewed from '@/components/RecentlyViewed';
@@ -31,10 +32,14 @@ function ProductImage({ product }) {
   const [added, setAdded] = useState(false);
   const palette = product.palette || ['#C0392B', '#D4AF37', '#1A1A2E'];
 
+  const isOutOfStock = product.quantity != null && product.quantity !== '' && Number(product.quantity) <= 0;
+  const isRangePrice = product.priceType === 'range' && product.priceMin != null && product.priceMax != null;
+
   function handleQuickAdd(e) {
     e.preventDefault();
     e.stopPropagation();
-    addItem({ ...product, palette }, 'Standard', 1);
+    if (isOutOfStock || isRangePrice) return;
+    addItem({ ...product, price: getEffectiveUnitPrice(product), palette }, 'Standard', 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   }
@@ -58,11 +63,15 @@ function ProductImage({ product }) {
           <EmptyState message="No image" />
         )}
 
-        {product.compareAt && (
+        {isOutOfStock ? (
+          <div className="absolute top-2 left-2">
+            <span className="px-1.5 py-0.5 rounded text-[7px] font-semibold tracking-wider uppercase bg-black/70 text-white/70 border border-white/10">Out of Stock</span>
+          </div>
+        ) : product.compareAt ? (
           <div className="absolute top-2 left-2">
             <span className="px-1.5 py-0.5 rounded text-[7px] font-semibold tracking-wider uppercase bg-red-500/80 text-white">Sale</span>
           </div>
-        )}
+        ) : null}
 
         <button
           onClick={e => { e.preventDefault(); e.stopPropagation(); toggleWishlist(product); }}
@@ -80,7 +89,7 @@ function ProductImage({ product }) {
           </svg>
         </button>
 
-        {isHovered && (
+        {isHovered && !isOutOfStock && !isRangePrice && (
           <motion.button
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}

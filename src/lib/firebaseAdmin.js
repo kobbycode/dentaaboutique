@@ -11,7 +11,18 @@ function getPrivateKey() {
   return key.replace(/\\n/g, '\n')
 }
 
+export function isFirebaseAdminConfigured() {
+  return Boolean(
+    process.env.FIREBASE_PROJECT_ID &&
+    process.env.FIREBASE_CLIENT_EMAIL &&
+    getPrivateKey()
+  )
+}
+
 export function getFirebaseAdminApp() {
+  if (!isFirebaseAdminConfigured()) {
+    throw new Error('Firebase Admin SDK credentials are not configured')
+  }
   if (!getApps().length) {
     initializeApp({
       credential: cert({
@@ -32,4 +43,3 @@ export function getFirebaseAdminDb() {
   const databaseId = process.env.FIREBASE_DATABASE_ID || '(default)'
   return getFirestore(getFirebaseAdminApp(), databaseId)
 }
-

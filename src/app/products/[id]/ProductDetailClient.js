@@ -17,6 +17,7 @@ import { fadeInUp, slideInLeft, slideInRight } from '@/lib/animations';
 import { doc, getDoc, collection, getDocs, addDoc, query, where, orderBy } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebaseClient';
 import { formatCurrency } from '@/lib/currency';
+import { getEffectiveUnitPrice } from '@/lib/pricing';
 import { useAuth } from '@/context/AuthContext';
 import { loadCatalogClient, loadApprovedReviewStats, applyReviewStats } from '@/lib/catalogClient';
 import { ProductJsonLd } from '@/components/JsonLd';
@@ -179,15 +180,23 @@ export default function ProductDetailClient({ product: initialProduct }) {
     return () => observer.disconnect();
   }, []);
 
+  const maxStock = product.quantity != null && product.quantity !== '' && Number.isFinite(Number(product.quantity))
+    ? Math.max(0, Math.floor(Number(product.quantity)))
+    : null;
+  const isOutOfStock = maxStock !== null && maxStock <= 0;
+  const effectivePrice = getEffectiveUnitPrice(product);
+
   const handleAdd = () => {
+    if (isOutOfStock) return;
     addItem(
       {
         id: product.id,
         name: product.name,
-        price: product.price,
+        price: effectivePrice,
         slug: product.slug,
         palette: product.palette,
         category: product.category,
+        quantity: maxStock,
         image: imgSrc || product.image || product.images?.[0] || null,
       },
       selectedSize,
@@ -423,21 +432,26 @@ export default function ProductDetailClient({ product: initialProduct }) {
                   <div ref={ctaRef} className="flex flex-col gap-2.5">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center rounded-lg border border-white/[0.08]">
-                        <button onClick={() => setQty(Math.max(1, qty - 1))} className="px-2.5 py-2 text-white/40 hover:text-white/70 transition-colors">
+                        <button onClick={() => setQty(Math.max(1, qty - 1))} disabled={isOutOfStock} className="px-2.5 py-2 text-white/40 hover:text-white/70 transition-colors disabled:opacity-30">
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20 12H4" /></svg>
                         </button>
-                        <span className="w-7 text-center text-sm text-white/70">{qty}</span>
-                        <button onClick={() => setQty(qty + 1)} className="px-2.5 py-2 text-white/40 hover:text-white/70 transition-colors">
+                        <span className="w-7 text-center text-sm text-white/70">{isOutOfStock ? 0 : qty}</span>
+                        <button
+                          onClick={() => setQty(maxStock != null ? Math.min(maxStock, qty + 1) : qty + 1)}
+                          disabled={isOutOfStock || (maxStock != null && qty >= maxStock)}
+                          className="px-2.5 py-2 text-white/40 hover:text-white/70 transition-colors disabled:opacity-30"
+                        >
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 4v16m8-8H4" /></svg>
                         </button>
                       </div>
 
                       <motion.button
                         onClick={handleAdd}
-                        whileTap={{ scale: 0.97 }}
-                        className="flex-1 py-2.5 rounded-lg text-[10px] tracking-[0.2em] font-semibold uppercase bg-gold/90 text-onyx hover:bg-gold transition-all duration-200"
+                        disabled={isOutOfStock}
+                        whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
+                        className="flex-1 py-2.5 rounded-lg text-[10px] tracking-[0.2em] font-semibold uppercase bg-gold/90 text-onyx hover:bg-gold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {added ? '✓ Added to Cart' : 'Add to Cart'}
+                        {isOutOfStock ? 'Out of Stock' : added ? '✓ Added to Cart' : 'Add to Cart'}
                       </motion.button>
 
                       <button
@@ -498,8 +512,12 @@ export default function ProductDetailClient({ product: initialProduct }) {
                     <svg className={`w-3.5 h-3.5 flex-shrink-0 ${product.inStock ? 'text-green-400/60' : 'text-amber-400/60'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d={product.inStock ? "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" : "M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"} />
                     </svg>
-                    <span className={`text-xs ${product.inStock ? 'text-green-400/60' : 'text-amber-400/60'}`}>
-                      {product.inStock ? 'In Stock' : 'Made to Order — 6–8 weeks'}
+                    <span className={`text-xs ${isOutOfStock ? 'text-red-400/80' : product.inStock ? 'text-green-400/60' : 'text-amber-400/60'}`}>
+                      {isOutOfStock
+                        ? 'Out of Stock'
+                        : product.inStock
+                          ? (maxStock != null ? `In Stock (${maxStock} left)` : 'In Stock')
+                          : 'Made to Order — 6–8 weeks'}
                     </span>
                   </div>
                 </div>
@@ -720,10 +738,11 @@ export default function ProductDetailClient({ product: initialProduct }) {
               </div>
               <motion.button
                 onClick={handleAdd}
-                whileTap={{ scale: 0.97 }}
-                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-[10px] tracking-[0.15em] font-semibold uppercase bg-gold/90 text-onyx hover:bg-gold transition-all flex-shrink-0 ${added ? 'opacity-70' : ''}`}
+                disabled={isOutOfStock}
+                whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
+                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-[10px] tracking-[0.15em] font-semibold uppercase bg-gold/90 text-onyx hover:bg-gold transition-all flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${added ? 'opacity-70' : ''}`}
               >
-                {added ? '✓ Added' : 'Add to Cart'}
+                {isOutOfStock ? 'Out of Stock' : added ? '✓ Added' : 'Add to Cart'}
               </motion.button>
             </div>
           </motion.div>

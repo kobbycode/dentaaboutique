@@ -12,18 +12,10 @@ export async function loadCatalogClient() {
   if (cached && Date.now() - cached.ts < CACHE_TTL) return cached.data;
 
   const db = getFirebaseDb();
-  const [cmsSnap, overrideSnap] = await Promise.all([
-    getDocs(query(collection(db, 'cms_products'), limit(200))),
-    getDocs(query(collection(db, 'product_overrides'), limit(200))),
-  ]);
-
+  const cmsSnap = await getDocs(query(collection(db, 'cms_products'), limit(500)));
   const cmsProducts = cmsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  const overrides = {};
-  overrideSnap.docs.forEach((d) => {
-    overrides[d.id] = d.data();
-  });
 
-  const data = buildProductCatalog({ overrides, cmsProducts });
+  const data = buildProductCatalog({ cmsProducts });
   catalogCache.set(CATALOG_KEY, { data, ts: Date.now() });
   return data;
 }

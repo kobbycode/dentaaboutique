@@ -12,6 +12,8 @@ yarn-error.log*
 firebase-debug.log
 .firebase/
 service-account*.json
+*firebase-adminsdk*.json
+*.pem
 test_key.pem
 test-key.js
 

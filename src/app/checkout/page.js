@@ -15,6 +15,7 @@ import { useNotifications } from '@/context/NotificationContext';
 import { useSiteConfig } from '@/lib/siteConfig';
 import { formatCurrency } from '@/lib/currency';
 import { buildCartWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
+import { invalidateCatalogCache } from '@/lib/catalogClient';
 
 const PaymentForm = dynamic(() => import('@/components/PaymentForm'), {
   ssr: false,
@@ -89,19 +90,18 @@ export default function CheckoutPage() {
     };
     const result = await addOrder(order);
     if (result?.error) {
-      setError(
-        user
-          ? `${result.error} You can also inquire or confirm your order directly on WhatsApp below.`
-          : 'Please sign in to save your order online, or use "Inquire on WhatsApp" below to complete your Pay on Delivery order.'
-      );
+      setError(`${result.error} You can also inquire or confirm your order directly on WhatsApp below.`);
       return;
     }
-    addNotification({
-      title: 'New Order (Pay on Delivery)',
-      message: `Order #${result.orderId.slice(-8)} from ${firstName} ${lastName} — ${formatCurrency(grandTotal)} (Pay on Delivery)`,
-      type: 'order',
-      link: '/admin/orders',
-    });
+    if (!result?.notificationCreated) {
+      addNotification({
+        title: 'New Order (Pay on Delivery)',
+        message: `Order #${result.orderId.slice(-8)} from ${firstName} ${lastName} — ${formatCurrency(grandTotal)} (Pay on Delivery)`,
+        type: 'order',
+        link: '/admin/orders',
+      });
+    }
+    invalidateCatalogCache();
     clearCart();
     router.push(`/checkout/success?order=${result.orderId}`);
   };

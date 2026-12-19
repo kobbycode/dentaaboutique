@@ -1,10 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  swcMinify: true,
   images: {
-    unoptimized: true,
+    unoptimized: false,
     formats: ['image/avif', 'image/webp'],
-    deviceSizes: [320, 480, 640, 768, 1024, 1280, 1536],
+    deviceSizes: [320, 480, 640, 768, 1024, 1280, 1536, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
       {
         protocol: 'https',
@@ -19,11 +21,16 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'via.placeholder.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+      },
     ],
-    dangerouslyAllowSVG: true,
+    dangerouslyAllowSVG: false,
   },
   experimental: {
     optimizeCss: process.env.NODE_ENV === 'production',
+    optimizePackageImports: ['framer-motion'],
   },
   webpack: (config, { isServer }) => {
     if (isServer) {
@@ -35,14 +42,20 @@ const nextConfig = {
         'firebase/storage': false,
       }
     }
-    if (!isServer && typeof config.optimization.splitChunks === 'object') {
-      config.optimization.splitChunks.cacheGroups = {
-        ...config.optimization.splitChunks.cacheGroups,
-        vendor: {
-          test: /[\\/]node_modules[\\/]/,
-          name: 'vendors',
-          chunks: 'all',
-          priority: -10,
+    if (!isServer) {
+      config.optimization.splitChunks = {
+        chunks: 'all',
+        cacheGroups: {
+          vendor: {
+            test: /[\\/]node_modules[\\/]/,
+            name: 'vendors',
+            priority: -10,
+          },
+          react: {
+            test: /[\\/]node_modules[/]react/,
+            name: 'react',
+            priority: -20,
+          },
         },
       }
     }
@@ -53,8 +66,14 @@ const nextConfig = {
 // Bundle analyzer — only runs when ANALYZE env var is true
 let config = nextConfig
 try {
-  const { default: withBundleAnalyzer } = await import('@next/bundle-analyzer').then(m => m.default ? m : { default: m })
-  config = withBundleAnalyzer({ enabled: process.env.ANALYZE === 'true' })(nextConfig)
+  const { default: withBundleAnalyzer } = await import(
+    '@next/bundle-analyzer'
+  ).then(m => (m.default ? m : { default: m }))
+  config = withBundleAnalyzer({
+    enabled: process.env.ANALYZE === 'true',
+    openForAll: true,
+    analyzerPort: 8888,
+  })(nextConfig)
 } catch (_) {}
 
 export default config

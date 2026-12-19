@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatCurrency } from '@/lib/currency';
+import { getEffectiveUnitPrice } from '@/lib/pricing';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import EmptyState from './EmptyState';
@@ -18,10 +19,14 @@ export default function ProductCard({ product, index }) {
   const [added, setAdded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
+  const isOutOfStock = product.quantity != null && product.quantity !== '' && Number(product.quantity) <= 0;
+  const isRangePrice = product.priceType === 'range' && product.priceMin != null && product.priceMax != null;
+
   function handleQuickAdd(e) {
     e.preventDefault();
     e.stopPropagation();
-    addItem({ ...product, palette }, 'Standard', 1);
+    if (isOutOfStock || isRangePrice) return;
+    addItem({ ...product, price: getEffectiveUnitPrice(product), palette }, 'Standard', 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   }
@@ -49,13 +54,19 @@ export default function ProductCard({ product, index }) {
             <EmptyState message="No image available" />
           )}
 
-          {product.discountPercent > 0 && (
+          {isOutOfStock ? (
+            <div className="absolute top-2 left-2">
+              <span className="px-1.5 py-0.5 rounded text-[7px] font-semibold tracking-wider uppercase bg-black/70 text-white/70 border border-white/10">
+                Out of Stock
+              </span>
+            </div>
+          ) : product.discountPercent > 0 ? (
             <div className="absolute top-2 left-2">
               <span className="px-1.5 py-0.5 rounded text-[7px] font-semibold tracking-wider uppercase bg-red-500/80 text-white">
                 -{product.discountPercent}% OFF
               </span>
             </div>
-          )}
+          ) : null}
 
           <button
             onClick={e => { e.preventDefault(); e.stopPropagation(); toggleWishlist(product); }}
@@ -74,7 +85,7 @@ export default function ProductCard({ product, index }) {
           </button>
 
           <AnimatePresence>
-            {isHovered && (
+            {isHovered && !isOutOfStock && !isRangePrice && (
               <motion.button
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
