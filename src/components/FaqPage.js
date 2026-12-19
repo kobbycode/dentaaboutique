@@ -9,7 +9,7 @@ const faqCategories = [
   {
     category: 'Orders & Customisation',
     items: [
-      { question: 'How do I place an order?', answer: 'Browse our collection, select your preferred size and quantity, and add items to your cart. Proceed to checkout where you can enter your shipping details and complete payment securely via Paystack.' },
+      { question: 'How do I place an order?', answer: 'Browse our collection, select your preferred size and quantity, and add items to your cart. Proceed to checkout to place a Pay on Delivery order, or click "Inquire on WhatsApp" on any product, cart, or checkout page to order directly with our team.' },
       { question: 'Can I customise a kente design?', answer: 'Yes! Visit our Bespoke page to tell us about your vision. Our master weavers will work with you to create a one-of-a-kind piece tailored to your preferences.' },
       { question: 'Do you offer made-to-order pieces?', answer: 'Many of our featured pieces are made-to-order. The estimated production time is displayed on each product page. Bespoke commissions typically take 4–8 weeks depending on complexity.' },
     ],
@@ -26,8 +26,8 @@ const faqCategories = [
   {
     category: 'Payments',
     items: [
-      { question: 'What payment methods do you accept?', answer: 'We accept payments via Paystack, which supports major credit and debit cards (Visa, Mastercard), mobile money, and bank transfers depending on your region.' },
-      { question: 'Is my payment information secure?', answer: 'Absolutely. All payments are processed securely through Paystack, a PCI-DSS compliant payment gateway. We do not store your full card details.' },
+      { question: 'What payment methods do you accept?', answer: 'All orders are currently Pay on Delivery (cash or mobile money upon delivery). You can also inquire or confirm your order directly with us on WhatsApp.' },
+      { question: 'Do I have to pay online before delivery?', answer: 'No. Online card payments are currently paused, so you will not be charged at checkout — you pay only when your order arrives.' },
       { question: 'Do you offer payment plans?', answer: 'For bespoke commissions, we offer a flexible payment structure — a deposit to begin weaving and the balance upon completion. Contact us for details.' },
     ],
   },

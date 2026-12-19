@@ -8,6 +8,8 @@ import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/currency';
 import EmptyState from './EmptyState';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
+import { DEFAULTS } from '@/lib/siteConfigDefaults';
+import { buildCartWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
 
 
 
@@ -212,15 +214,32 @@ export default function CartDrawer({ open, onClose }) {
                 </div>
 
                 <p className="text-[10px] text-white/20 tracking-wide">
-                  Shipping &amp; taxes calculated at checkout
+                  Pay on delivery · Shipping calculated at checkout
                 </p>
                 <Link
                   href="/checkout"
                   onClick={onClose}
                   className="block w-full btn-gold text-center py-3 rounded-xl text-xs tracking-[0.2em]"
                 >
-                  Checkout
+                  Checkout · Pay on Delivery
                 </Link>
+                <a
+                  href={buildWhatsAppUrl(
+                    DEFAULTS.contact.whatsapp,
+                    buildCartWhatsAppMessage({
+                      items,
+                      subtotal,
+                      couponCode: appliedCoupon?.code || null,
+                      couponDiscount: couponDiscount || 0,
+                      total,
+                    })
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs tracking-[0.2em] uppercase font-medium bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 transition-all"
+                >
+                  Inquire on WhatsApp
+                </a>
                 <Link
                   href="/cart"
                   onClick={onClose}

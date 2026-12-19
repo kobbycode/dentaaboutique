@@ -9,6 +9,8 @@ import Footer from '@/components/Footer';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/currency';
 import EmptyState from '@/components/EmptyState';
+import { useSiteConfig } from '@/lib/siteConfig';
+import { buildCartWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
 
 
 
@@ -18,7 +20,19 @@ export default function CartPage() {
     appliedCoupon, couponDiscount, couponError, couponLoading,
     applyCoupon, removeCoupon, total,
   } = useCart();
+  const { config } = useSiteConfig();
   const [couponInput, setCouponInput] = useState('');
+
+  const whatsappHref = buildWhatsAppUrl(
+    config.contact.whatsapp,
+    buildCartWhatsAppMessage({
+      items,
+      subtotal,
+      couponCode: appliedCoupon?.code || null,
+      couponDiscount: couponDiscount || 0,
+      total,
+    })
+  );
 
   const handleApplyCoupon = async () => {
     const ok = await applyCoupon(couponInput);
@@ -216,8 +230,17 @@ export default function CartPage() {
                     href="/checkout"
                     className="block w-full btn-gold text-center py-3.5 rounded-xl text-xs tracking-[0.2em] mb-3"
                   >
-                    Proceed to Checkout
+                    Checkout · Pay on Delivery
                   </Link>
+
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-xs tracking-[0.2em] uppercase font-medium bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 transition-all mb-3"
+                  >
+                    Inquire on WhatsApp
+                  </a>
 
                   <Link
                     href="/products"

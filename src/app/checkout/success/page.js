@@ -209,7 +209,14 @@ function OrderSuccessContent() {
               </div>
               {total > 0 && (
                 <div className="px-6 py-4 border-t border-white/[0.05] flex justify-between items-center">
-                  <span className="text-sm text-white/50">Total Paid</span>
+                  <div>
+                    <span className="text-sm text-white/50">
+                      {order?.paystackReference ? 'Total Paid' : 'Total Due on Delivery'}
+                    </span>
+                    {!order?.paystackReference && (
+                      <p className="text-[10px] text-gold/70 mt-0.5">Payment Method: Pay on Delivery</p>
+                    )}
+                  </div>
                   <span className="font-serif text-xl font-bold text-gold-metallic">
                     {formatCurrency(total)}
                   </span>
@@ -236,7 +243,7 @@ function OrderSuccessContent() {
               View My Orders
             </Link>
             <a
-              href={`${config.contact.whatsapp}?text=${encodeURIComponent(`Hi! I just placed order ${orderNumber || ''} on ${config.siteName}. I'd like to confirm my order details.`)}`}
+              href={`${config.contact.whatsapp}?text=${encodeURIComponent(`Hi! I just placed Pay on Delivery order ${orderNumber || ''} on ${config.siteName}. I'd like to confirm my order and delivery details.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 transition-all text-xs tracking-[0.2em]"

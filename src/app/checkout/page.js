@@ -14,6 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useSiteConfig } from '@/lib/siteConfig';
 import { formatCurrency } from '@/lib/currency';
+import { buildCartWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
 
 const PaymentForm = dynamic(() => import('@/components/PaymentForm'), {
   ssr: false,
@@ -43,7 +44,20 @@ export default function CheckoutPage() {
   const shippingCost = config.shippingRates[country] || config.shippingRates['Other'] || 0;
   const grandTotal = total + shippingCost;
 
-  const handlePaymentSuccess = async (paystackResult) => {
+  const whatsappHref = buildWhatsAppUrl(
+    config.contact.whatsapp,
+    buildCartWhatsAppMessage({
+      items,
+      subtotal,
+      couponCode: appliedCoupon?.code || null,
+      couponDiscount: couponDiscount || 0,
+      shippingCost,
+      total: grandTotal,
+      customer: { firstName, lastName, email, phone, address, city, country },
+    })
+  );
+
+  const handlePaymentSuccess = async (paymentResult) => {
     setError('');
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !address.trim() || !city.trim()) {
       setError('Please fill in all required contact and shipping fields.');
@@ -64,7 +78,9 @@ export default function CheckoutPage() {
       couponCode: appliedCoupon?.code || null,
       couponDiscount: couponDiscount || 0,
       shippingCost,
-      paystackReference: paystackResult?.reference || paystackResult?.trxref || paystackResult?.transaction || null,
+      paymentMethod: paymentResult?.paymentMethod || 'pay_on_delivery',
+      paymentStatus: paymentResult?.paymentStatus || 'pending_delivery',
+      paystackReference: null,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),
@@ -73,12 +89,16 @@ export default function CheckoutPage() {
     };
     const result = await addOrder(order);
     if (result?.error) {
-      setError(result.error);
+      setError(
+        user
+          ? `${result.error} You can also inquire or confirm your order directly on WhatsApp below.`
+          : 'Please sign in to save your order online, or use "Inquire on WhatsApp" below to complete your Pay on Delivery order.'
+      );
       return;
     }
     addNotification({
-      title: 'New Order',
-      message: `Order #${result.orderId.slice(-8)} from ${firstName} ${lastName} — GHS ${formatCurrency(grandTotal)}`,
+      title: 'New Order (Pay on Delivery)',
+      message: `Order #${result.orderId.slice(-8)} from ${firstName} ${lastName} — ${formatCurrency(grandTotal)} (Pay on Delivery)`,
       type: 'order',
       link: '/admin/orders',
     });
@@ -172,7 +192,12 @@ export default function CheckoutPage() {
                   <p className="text-white/40 text-xs font-light mb-4 text-center">
                     {user ? 'Signed in as ' + user.email : 'Checkout as guest. Sign in to track your orders.'}
                   </p>
-                  <PaymentForm amount={grandTotal} email={email || user?.email || ''} onSuccess={handlePaymentSuccess} />
+                  <PaymentForm
+                    amount={grandTotal}
+                    email={email || user?.email || ''}
+                    onSuccess={handlePaymentSuccess}
+                    whatsappHref={whatsappHref}
+                  />
                 </div>
               </div>
 
