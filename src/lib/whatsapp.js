@@ -1,6 +1,23 @@
 import { formatCurrency } from './currency.js';
 import { DEFAULTS } from './siteConfigDefaults.js';
 
+const DEFAULT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://dentaahs-heritage.vercel.app';
+
+/** Resolve a relative asset/page path into an absolute URL for sharing on WhatsApp. */
+export function resolvePublicUrl(pathOrUrl, baseUrl) {
+  if (!pathOrUrl || typeof pathOrUrl !== 'string') return null;
+  const trimmed = pathOrUrl.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const origin =
+    baseUrl ||
+    (typeof window !== 'undefined' && window.location?.origin) ||
+    DEFAULT_SITE_URL;
+  const cleanOrigin = origin.replace(/\/$/, '');
+  const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return `${cleanOrigin}${cleanPath}`;
+}
+
 /** Build a WhatsApp chat URL with an optional pre-filled message. */
 export function buildWhatsAppUrl(baseUrl, message) {
   const cleanBase = (baseUrl || DEFAULTS.contact.whatsapp || '').trim();
@@ -10,13 +27,18 @@ export function buildWhatsAppUrl(baseUrl, message) {
   return `${cleanBase}${separator}text=${encodeURIComponent(message)}`;
 }
 
-/** Format a WhatsApp inquiry message for a single product. */
-export function buildProductWhatsAppMessage({ product, size, qty = 1 }) {
+/** Format a WhatsApp inquiry message for a single product, including its picture and link. */
+export function buildProductWhatsAppMessage({ product, size, qty = 1, image, productUrl }) {
   if (!product) return 'Hello! I would like to inquire about a product.';
   const priceText =
     product.priceType === 'range' && product.priceMin && product.priceMax
       ? `${formatCurrency(product.priceMin)} - ${formatCurrency(product.priceMax)}`
       : formatCurrency(product.price || 0);
+
+  const resolvedImage = resolvePublicUrl(image || product.image || product.images?.[0]);
+  const resolvedLink = resolvePublicUrl(
+    productUrl || (product.slug || product.id ? `/products/${product.slug || product.id}` : null)
+  );
 
   const lines = [
     `Hello! I would like to inquire about ordering:`,
@@ -25,12 +47,14 @@ export function buildProductWhatsAppMessage({ product, size, qty = 1 }) {
     `• Quantity: ${qty}`,
     `• Listed Price: ${priceText}`,
     `• Payment: Pay on Delivery`,
+    resolvedImage ? `• Picture: ${resolvedImage}` : null,
+    resolvedLink ? `• Product Link: ${resolvedLink}` : null,
   ].filter(Boolean);
 
   return lines.join('\n');
 }
 
-/** Format a WhatsApp inquiry message for cart or checkout items. */
+/** Format a WhatsApp inquiry message for cart or checkout items, including product pictures. */
 export function buildCartWhatsAppMessage({
   items = [],
   subtotal = 0,
@@ -40,10 +64,11 @@ export function buildCartWhatsAppMessage({
   total = 0,
   customer = null,
 }) {
-  const itemLines = items.map(
-    (item) =>
-      `• ${item.name} (${item.size || 'Standard'}) x${item.qty} — ${formatCurrency((item.price || 0) * (item.qty || 1))}`
-  );
+  const itemLines = items.flatMap((item) => {
+    const resolvedImage = resolvePublicUrl(item.image || item.images?.[0]);
+    const summary = `• ${item.name} (${item.size || 'Standard'}) x${item.qty} — ${formatCurrency((item.price || 0) * (item.qty || 1))}`;
+    return resolvedImage ? [summary, `  Picture: ${resolvedImage}`] : [summary];
+  });
 
   const lines = [
     `Hello! I would like to inquire / place a Pay on Delivery order:`,

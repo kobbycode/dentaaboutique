@@ -13,6 +13,7 @@ import { formatCurrency } from '@/lib/currency';
 import { staggerContainer, fadeInUp } from '@/lib/animations';
 import { useSiteConfig } from '@/lib/siteConfig';
 import SkeletonCheckoutSuccess from '@/components/SkeletonCheckoutSuccess';
+import { buildWhatsAppUrl, resolvePublicUrl } from '@/lib/whatsapp';
 
 function OrderSuccessContent() {
   const { config } = useSiteConfig();
@@ -243,7 +244,22 @@ function OrderSuccessContent() {
               View My Orders
             </Link>
             <a
-              href={`${config.contact.whatsapp}?text=${encodeURIComponent(`Hi! I just placed Pay on Delivery order ${orderNumber || ''} on ${config.siteName}. I'd like to confirm my order and delivery details.`)}`}
+              href={buildWhatsAppUrl(
+                config.contact.whatsapp,
+                [
+                  `Hi! I just placed Pay on Delivery order ${orderNumber || ''} on ${config.siteName}. I'd like to confirm my order and delivery details.`,
+                  ...(orderItems.length > 0
+                    ? [
+                        '',
+                        ...orderItems.flatMap((item) => {
+                          const pic = resolvePublicUrl(item.image);
+                          const line = `• ${item.name} (${item.size || 'Standard'}) x${item.qty}`;
+                          return pic ? [line, `  Picture: ${pic}`] : [line];
+                        }),
+                      ]
+                    : []),
+                ].join('\n')
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 transition-all text-xs tracking-[0.2em]"

@@ -181,7 +181,15 @@ export default function ProductDetailClient({ product: initialProduct }) {
 
   const handleAdd = () => {
     addItem(
-      { id: product.id, name: product.name, price: product.price, slug: product.slug, palette: product.palette, category: product.category, image: product.image },
+      {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        slug: product.slug,
+        palette: product.palette,
+        category: product.category,
+        image: imgSrc || product.image || product.images?.[0] || null,
+      },
       selectedSize,
       qty
     );
@@ -458,7 +466,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
                     <a
                       href={buildWhatsAppUrl(
                         siteConfig.contact.whatsapp,
-                        buildProductWhatsAppMessage({ product, size: selectedSize, qty })
+                        buildProductWhatsAppMessage({ product, size: selectedSize, qty, image: imgSrc })
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
