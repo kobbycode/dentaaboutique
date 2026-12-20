@@ -12,6 +12,9 @@
     "test:watch": "jest --config jest.config.cjs --watch",
     "test:coverage": "jest --config jest.config.cjs --coverage"
   },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
     "@next/bundle-analyzer": "^14.2.35",
     "critters": "^0.0.23",
