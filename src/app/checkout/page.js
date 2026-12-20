@@ -81,7 +81,7 @@ export default function CheckoutPage() {
       shippingCost,
       paymentMethod: paymentResult?.paymentMethod || 'pay_on_delivery',
       paymentStatus: paymentResult?.paymentStatus || 'pending_delivery',
-      paystackReference: null,
+      moolreReference: null,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),

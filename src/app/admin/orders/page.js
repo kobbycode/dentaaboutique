@@ -288,17 +288,9 @@ export default function AdminOrdersPage() {
                       <div>
                         <p className="text-[9px] tracking-[0.2em] uppercase text-white/30 mb-1">Payment Method</p>
                         <p className="text-sm text-white/70">
-                          {order.paymentMethod === 'pay_on_delivery' || !order.paystackReference
-                            ? 'Pay on Delivery'
-                            : 'Paystack'}
+                          {order.paymentMethod === 'pay_on_delivery' ? 'Pay on Delivery' : 'Moolre'}
                         </p>
                       </div>
-                      {order.paystackReference && (
-                        <div>
-                          <p className="text-[9px] tracking-[0.2em] uppercase text-white/30 mb-1">Paystack Reference</p>
-                          <p className="text-sm text-white/70 font-mono">{order.paystackReference}</p>
-                        </div>
-                      )}
                       {order.couponCode && (
                         <div>
                           <p className="text-[9px] tracking-[0.2em] uppercase text-white/30 mb-1">Coupon Code</p>

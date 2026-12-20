@@ -212,10 +212,10 @@ function OrderSuccessContent() {
                 <div className="px-6 py-4 border-t border-white/[0.05] flex justify-between items-center">
                   <div>
                     <span className="text-sm text-white/50">
-                      {order?.paystackReference ? 'Total Paid' : 'Total Due on Delivery'}
+                      {order?.paymentMethod === 'pay_on_delivery' ? 'Total Paid' : 'Total Due on Delivery'}
                     </span>
-                    {!order?.paystackReference && (
-                      <p className="text-[10px] text-gold/70 mt-0.5">Payment Method: Pay on Delivery</p>
+                    {order?.paymentMethod !== 'pay_on_delivery' && (
+                      <p className="text-[10px] text-gold/70 mt-0.5">Payment Method: Moolre</p>
                     )}
                   </div>
                   <span className="font-serif text-xl font-bold text-gold-metallic">

@@ -79,7 +79,7 @@ export default function PaymentForm({ amount, onSuccess, whatsappHref }) {
       </div>
 
       <p className="mt-4 text-[10px] text-white/30 text-center">
-        Online card payments are currently paused — all orders are Pay on Delivery or confirmed via WhatsApp.
+Pay with Moolre for instant confirmation or choose Pay on Delivery on arrival.
       </p>
     </div>
   );

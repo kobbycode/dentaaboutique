@@ -158,7 +158,6 @@ export async function POST(request) {
         total,
         paymentMethod: 'pay_on_delivery',
         paymentStatus: 'pending_delivery',
-        paystackReference: null,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         email: email.trim(),
